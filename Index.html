@@ -312,6 +312,11 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <div class="relative flex-1 sm:flex-initial">
+            <select id="storeFilter" class="w-full sm:w-48 px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">Semua Toko</option>
+            </select>
+          </div>
+          <div class="relative flex-1 sm:flex-initial">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="searchInput" type="text" placeholder="Cari barang, kode, atau status..." class="w-full sm:w-60 pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
           </div>
@@ -431,6 +436,9 @@
     const appState = {
       salesFileName: '',
       soFileName: '',
+      salesStoreName: '',
+      soStoreName: '',
+      storeFilter: 'all',
       salesItems: [],
       soItems: [],
       results: [],
@@ -886,7 +894,7 @@
       const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
 
       let headerIdx = -1;
-      let colName = -1, colQty = -1, colCode = -1, colDate = -1, colUom = -1;
+      let colName = -1, colQty = -1, colCode = -1, colDate = -1, colUom = -1, colStore = -1;
 
       const isQtyHeader = (c) => /^(?:qty|jual|kuant\.?|kuantitas|jumlah|quantity|sale|sales|vol|volume)$/i.test(c) || c.includes('kuant') || c.includes('qty');
 
@@ -901,9 +909,10 @@
           headerIdx = i;
           colName = nameIdx;
           colQty = qtyIdx;
+          colStore = rowStr.findIndex(c => c === 'site name' || c === 'store name' || c === 'nama toko' || c === 'toko' || c === 'branch name');
           colCode = rowStr.findIndex(c => c.includes('product code') || c.includes('kode') || c === 'item' || c === 'sku' || c === 'barcode');
           colDate = rowStr.findIndex(c => c.includes('date') || c.includes('tanggal') || c.includes('tgl') || c.includes('nota'));
-          colUom = rowStr.findIndex(c => c === 'uom' || c === 'sat' || c.includes('satuan') || c === 'unit');
+          colUom = rowStr.findIndex(c => c === 'uom' || c === 'sat' || c.includes('satuan') || c === 'unit' || c.includes('unit of measure'));
           break;
         }
       }
@@ -947,16 +956,18 @@
         const rawCode = colCode !== -1 ? String(row[colCode] || '').trim() : '';
         const rawDate = colDate !== -1 ? formatShortDate(String(row[colDate] || '').trim()) : null;
         const rawUom = colUom !== -1 ? String(row[colUom] || '').trim() : '';
+        const rawStore = colStore !== -1 ? String(row[colStore] || '').trim() : '';
         const qtyVal = parseFloat(String(row[colQty] || '0').replace(/,/g, ''));
 
         if (!rawName || isNaN(qtyVal) || qtyVal <= 0) continue;
         if (/^(grand\s*)?total|sub\s*total|nama\s*barang|product\s*name/i.test(rawName)) continue;
 
         const sig = extractProductSignature(rawName, rawCode);
-        const groupKey = sig.key || (rawCode ? `${rawCode}__${rawName}` : rawName);
+        const storeKey = rawStore || '';
+        const groupKey = `${storeKey}__${sig.key || (rawCode ? `${rawCode}__${rawName}` : rawName)}`;
 
         if (!map.has(groupKey)) {
-          map.set(groupKey, { code: rawCode, name: rawName, qty: 0, details: [] });
+          map.set(groupKey, { code: rawCode, name: rawName, qty: 0, details: [], storeName: rawStore });
         }
         const entry = map.get(groupKey);
         entry.qty = Number((entry.qty + qtyVal).toFixed(4));
@@ -967,7 +978,10 @@
         throw new Error('Tidak ada baris Nama Barang dan Qty yang valid ditemukan di dalam spreadsheet.');
       }
 
-      return Array.from(map.values());
+      const parsedItems = Array.from(map.values());
+      parsedItems.detectedStoreName = detectStoreNameFromContent(rows.slice(0, Math.min(rows.length, 30)).map(r => r.join(' ')).join('\n'));
+      parsedItems.hasStoreColumn = colStore !== -1;
+      return parsedItems;
     }
 
     function formatShortDate(str) {
@@ -1062,6 +1076,7 @@
       }
 
       // Metadata dipakai untuk memberi konfirmasi jumlah halaman yang berhasil diproses.
+      items.detectedStoreName = detectStoreNameFromContent(structuredLines.map(line => line.text).join('\n'));
       items.pageCount = pdf.numPages;
       items.ocrPageCount = ocrPageCount;
       items.extractedChars = totalExtractedChars;
@@ -1249,14 +1264,18 @@
 
     // Proses Pencocokan Utama dengan Penyejajaran Global Optimal (Hungarian Algorithm)
     function runReconciliation() {
-      const salesList = appState.salesItems.map((item, idx) => ({
+      const sourceSalesItems = appState.storeFilter !== 'all' && appState.salesItems.some(x => x.storeName)
+        ? appState.salesItems.filter(x => x.storeName === appState.storeFilter) : appState.salesItems;
+      const salesList = sourceSalesItems.map((item, idx) => ({
         ...item,
         id: idx,
         sig: extractProductSignature(item.name, item.code),
         matched: false
       }));
 
-      const soList = appState.soItems.map((item, idx) => ({
+      const sourceSoItems = appState.storeFilter !== 'all' && appState.soItems.some(x => x.storeName)
+        ? appState.soItems.filter(x => x.storeName === appState.storeFilter) : appState.soItems;
+      const soList = sourceSoItems.map((item, idx) => ({
         ...item,
         id: idx,
         sig: extractProductSignature(item.name, item.code),
@@ -1401,7 +1420,8 @@
         status,
         statusLabel,
         statusReason,
-        noteType
+        noteType,
+        storeName: (salesItem && salesItem.storeName) || (soItem && soItem.storeName) || (appState.storeFilter !== 'all' ? appState.storeFilter : '') || appState.salesStoreName || appState.soStoreName || getFilenameStoreName(appState.salesFileName || appState.soFileName || 'Toko Tidak Diketahui')
       };
     }
 
@@ -1501,8 +1521,17 @@
       const tbody = document.getElementById('comparisonTableBody');
       const tfoot = document.getElementById('comparisonTableFoot');
       const query = appState.search.toLowerCase();
+      const storeNames = [...new Set([...appState.salesItems.map(r => r.storeName), ...appState.results.map(r => r.storeName)].filter(Boolean))].sort();
+      const storeSelect = document.getElementById('storeFilter');
+      if (storeSelect) {
+        const currentStore = appState.storeFilter;
+        storeSelect.innerHTML = '<option value="all">Semua Toko</option>' + storeNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+        storeSelect.value = storeNames.includes(currentStore) ? currentStore : 'all';
+        appState.storeFilter = storeSelect.value;
+      }
 
       const filtered = appState.results.filter(row => {
+        if (appState.storeFilter !== 'all' && row.storeName !== appState.storeFilter) return false;
         if (appState.filter === 'match' && row.status !== 'match') return false;
         if (appState.filter === 'warning' && row.status === 'match') return false;
         if (appState.filter === 'diff' && row.diff === 0) return false;
@@ -1720,6 +1749,30 @@
         .replace(/"/g, '&quot;');
     }
 
+    function normalizeStoreName(value) {
+      return String(value || '').replace(/\.(pdf|xlsx?|csv)$/i, '').replace(/\s+(?:OKT|NOV|DES|JAN|FEB|MAR|APR|MEI|JUN|JUL|AGU|SEP|OCT|NOVEMBER|DESEMBER)(?:\s+\d{2,4})?$/i, '').replace(/\s+\d{4}$/,'').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+    }
+
+    function detectStoreNameFromContent(text) {
+      const lines = String(text || '').split(/\n|\r/).map(v => v.replace(/\s+/g, ' ').trim()).filter(Boolean);
+      const label = /^(?:nama\s*)?(?:toko|customer|pelanggan|customer name|nama pelanggan|nama customer)\s*[:：-]?\s*(.*)$/i;
+      for (let i = 0; i < lines.length; i++) {
+        const m = lines[i].match(label);
+        if (m) {
+          let candidate = m[1] || lines[i + 1] || '';
+          candidate = candidate.replace(/^(?:[:：-]|nama\s*)/i, '').trim();
+          if (candidate.length >= 3 && candidate.length <= 70 && !/^alamat|^tanggal|^no\.?\s*(?:so|order|faktur)/i.test(candidate)) return normalizeStoreName(candidate);
+        }
+      }
+      return '';
+    }
+
+    function getFilenameStoreName(fileName) {
+      let name = normalizeStoreName(fileName);
+      name = name.replace(/\b(LAPORAN PENJUALAN|LAPORAN SALES|SALES ORDER|REKAP PENJUALAN|PENJUALAN|SALES|SO|OKT|NOV|DES|JAN|FEB|MAR|APR|MEI|JUN|JUL|AGU|SEP|OCT)\b/g, ' ').replace(/\s+/g, ' ').trim();
+      return name || normalizeStoreName(fileName);
+    }
+
     async function handleFileUpload(file, role) {
       if (!file) return;
       const ext = file.name.split('.').pop().toLowerCase();
@@ -1737,20 +1790,24 @@
           throw new Error('Format file tidak didukung. Gunakan Excel (.xlsx/.xls), CSV, atau PDF.');
         }
 
+        const contentStore = items.detectedStoreName || '';
+        const storeName = contentStore || getFilenameStoreName(file.name);
         const totalQty = Number(items.reduce((a, b) => a + b.qty, 0).toFixed(4));
 
         if (role === 'sales') {
+          appState.salesStoreName = storeName;
           appState.salesFileName = file.name;
           appState.salesItems = items;
           document.getElementById('salesFileName').textContent = file.name;
-          document.getElementById('salesFileBadge').textContent = `${items.length} jenis (${totalQty} Qty)${items.pageCount ? ` · ${items.pageCount} hlm${items.ocrPageCount ? ` · OCR ${items.ocrPageCount}` : ''}` : ''}`;
+          document.getElementById('salesFileBadge').textContent = `${items.length} jenis (${totalQty} Qty)${items.hasStoreColumn ? ` · ${new Set(items.map(x => x.storeName).filter(Boolean)).size} toko` : ''}${items.pageCount ? ` · ${items.pageCount} hlm${items.ocrPageCount ? ` · OCR ${items.ocrPageCount}` : ''}` : ''}`;
           document.getElementById('salesFileBadge').className = 'text-xs font-bold text-blue-600';
           document.getElementById('salesCard').classList.add('border-blue-300', 'ring-1', 'ring-blue-100');
         } else {
+          appState.soStoreName = storeName;
           appState.soFileName = file.name;
           appState.soItems = items;
           document.getElementById('soFileName').textContent = file.name;
-          document.getElementById('soFileBadge').textContent = `${items.length} jenis (${totalQty} Qty)${items.pageCount ? ` · ${items.pageCount} hlm${items.ocrPageCount ? ` · OCR ${items.ocrPageCount}` : ''}` : ''}`;
+          document.getElementById('soFileBadge').textContent = `${items.length} jenis (${totalQty} Qty)${items.hasStoreColumn ? ` · ${new Set(items.map(x => x.storeName).filter(Boolean)).size} toko` : ''}${items.pageCount ? ` · ${items.pageCount} hlm${items.ocrPageCount ? ` · OCR ${items.ocrPageCount}` : ''}` : ''}`;
           document.getElementById('soFileBadge').className = 'text-xs font-bold text-emerald-600';
           document.getElementById('soCard').classList.add('border-emerald-300', 'ring-1', 'ring-emerald-100');
         }
@@ -1830,6 +1887,11 @@
     document.getElementById('searchInput').addEventListener('input', (e) => {
       appState.search = e.target.value;
       renderTable();
+    });
+
+    document.getElementById('storeFilter').addEventListener('change', (e) => {
+      appState.storeFilter = e.target.value;
+      runReconciliation();
     });
 
     document.getElementById('btnExportExcel').addEventListener('click', () => {
