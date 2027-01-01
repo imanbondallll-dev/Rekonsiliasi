@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ProReconcile — Sistem Rekonsiliasi Penjualan & Sales Order</title>
+  <title>ProReconcile — Sistem Rekonsiliasi Penjualan &amp; Sales Order</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <!-- SheetJS untuk membaca & ekspor Excel -->
+  <!-- Google Fonts: Inter, Plus Jakarta Sans, Instrument Serif & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- SheetJS untuk membaca & ekspor Excel/CSV/TSV/ODS -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <!-- PDF.js untuk membaca file PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <!-- Tesseract.js untuk OCR otomatis PDF scan & gambar (JPG/PNG/WEBP/BMP) -->
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
-  <!-- Mammoth.js untuk membaca dokumen Word (.docx) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <!-- Mammoth.js untuk membaca file Word (.docx) -->
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <!-- Tesseract.js untuk OCR gambar & PDF scan -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script>
@@ -24,7 +24,18 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
             mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bondall: {
+              navy: '#0b1c34',
+              navySoft: '#13294b',
+              red: '#d3122a',
+              redDark: '#a50e21',
+              gold: '#cfa84a',
+              champagne: '#ead3a1',
+            },
           },
         },
       },
@@ -35,6 +46,195 @@
     ::-webkit-scrollbar-track { background: #f8fafc; border-radius: 8px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Bondall Login Screen */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: #0b1c34;
+      overflow-y: auto;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    #loginScreen::before {
+      content: "";
+      position: fixed;
+      top: -80px;
+      left: -70px;
+      width: 280px;
+      height: 250px;
+      border-radius: 52px;
+      transform: rotate(10deg);
+      background: linear-gradient(155deg, rgba(168, 30, 56, 0.28) 0%, rgba(16, 36, 66, 0.08) 72%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      pointer-events: none;
+    }
+
+    #loginScreen::after {
+      content: "";
+      position: fixed;
+      bottom: -110px;
+      right: -85px;
+      width: 310px;
+      height: 310px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 38% 35%, rgba(176, 34, 62, 0.34) 0%, rgba(15, 32, 58, 0.14) 68%, transparent 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      pointer-events: none;
+    }
+
+    #loginScreen.hidden {
+      display: none;
+    }
+
+    .bondall-login-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 390px;
+      padding: 28px 24px 24px;
+      border-radius: 28px;
+      background: linear-gradient(
+        175deg,
+        rgba(176, 152, 126, 0.80) 0%,
+        rgba(164, 72, 82, 0.88) 28%,
+        rgba(148, 22, 46, 0.93) 54%,
+        rgba(72, 27, 58, 0.95) 78%,
+        rgba(17, 34, 59, 0.97) 100%
+      );
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 28px 60px -14px rgba(0, 0, 0, 0.68),
+        0 4px 0 rgba(7, 15, 28, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      text-align: center;
+    }
+
+    .bondall-logo-pill {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 10px 24px -8px rgba(15, 23, 42, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .bondall-login-title {
+      margin: 0 0 6px;
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 40px;
+      font-weight: 400;
+      color: #ffffff;
+      letter-spacing: -0.015em;
+      line-height: 1.02;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .bondall-login-title span {
+      font-style: italic;
+      color: #ead3a1;
+    }
+
+    .bondall-login-sub {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: rgba(248, 240, 224, 0.84);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .bondall-divider {
+      width: 100%;
+      height: 1px;
+      margin: 18px 0 18px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+    }
+
+    .bondall-input-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .bondall-input {
+      width: 100%;
+      padding: 11px 40px 11px 38px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .bondall-input:focus {
+      border-color: #ead3a1;
+      box-shadow: 0 0 0 3px rgba(234, 211, 161, 0.35);
+    }
+
+    .bondall-input-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .bondall-btn-login {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #e31b2e 0%, #c81024 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      box-shadow:
+        0 10px 22px -6px rgba(190, 14, 34, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .bondall-btn-login:hover {
+      filter: brightness(1.06);
+    }
+
+    .bondall-btn-login:active {
+      transform: translateY(2px);
+    }
+
+    .bondall-note-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #ef233c;
+      box-shadow: 0 0 0 2px rgba(239, 35, 60, 0.28);
+      flex-shrink: 0;
+    }
 
     @media print {
       body { background: #ffffff !important; color: #0f172a !important; font-size: 11px !important; }
@@ -48,34 +248,93 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+<body class="bg-[#f4f6fa] text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-rose-100 selection:text-bondall-redDark">
+
+  <!-- Layar Login Bondall ProReconcile -->
+  <section id="loginScreen" class="no-print" aria-label="Halaman Login ProReconcile">
+    <div class="bondall-login-card">
+      <div class="bondall-logo-pill" role="img" aria-label="Bondall — The Waterproofing Specialist">
+        <svg viewBox="0 0 320 68" class="w-full max-w-[290px] h-auto block" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="9" width="128" height="36" rx="6" fill="#d3122a"/>
+          <text x="68" y="35" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="25" font-weight="800" letter-spacing="-0.5">bondall</text>
+          <rect x="4" y="50" width="128" height="9" rx="3.5" fill="#d3122a"/>
+          <line x1="150" y1="8" x2="150" y2="60" stroke="#d4af52" stroke-width="1.4"/>
+          <path d="M196 9 L224 17 V34 C224 46 210 55 196 60 C182 55 168 46 168 34 V17 Z" fill="none" stroke="#cfa84a" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M196 14 L219 20.5 V33.5 C219 42.5 208 49.5 196 54 C184 49.5 173 42.5 173 33.5 V20.5 Z" fill="rgba(207, 168, 74, 0.08)"/>
+          <text x="234" y="23" fill="#0d3b66" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="-0.2">The</text>
+          <text x="180" y="38" fill="#0d3b66" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="-0.3">Waterproofing</text>
+          <text x="196" y="53" fill="#0d3b66" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="-0.3">Specialist.</text>
+        </svg>
+      </div>
+
+      <h1 class="bondall-login-title">Pro<span>Reconcile</span></h1>
+      <p class="bondall-login-sub">The Waterproofing Specialist.</p>
+
+      <div class="bondall-divider" aria-hidden="true"></div>
+
+      <form id="loginForm" class="space-y-3 text-left" novalidate>
+        <div>
+          <label for="loginUsername" class="block text-[11px] font-bold uppercase tracking-wider text-amber-100/90 mb-1.5 pl-0.5">Username</label>
+          <div class="bondall-input-wrap">
+            <i data-lucide="user" class="bondall-input-icon w-4 h-4"></i>
+            <input id="loginUsername" type="text" autocomplete="username" placeholder="Masukkan username" class="bondall-input" required />
+          </div>
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-[11px] font-bold uppercase tracking-wider text-amber-100/90 mb-1.5 pl-0.5">Password</label>
+          <div class="bondall-input-wrap">
+            <i data-lucide="lock" class="bondall-input-icon w-4 h-4"></i>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" class="bondall-input" required />
+            <button type="button" id="btnTogglePassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-800 rounded cursor-pointer" aria-label="Tampilkan atau sembunyikan password">
+              <i data-lucide="eye" id="togglePwdIcon" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-100 bg-rose-950/55 border border-rose-300/30 rounded-lg px-3 py-2 text-center" role="alert"></p>
+
+        <div class="pt-1.5">
+          <button type="submit" class="bondall-btn-login">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Masuk ke Sistem</span>
+          </button>
+        </div>
+      </form>
+
+      <p class="mt-4 inline-flex items-center justify-center gap-2 text-[11px] font-medium text-slate-200/85">
+        <span class="bondall-note-dot" aria-hidden="true"></span>
+        <span>Akses khusus tim administrasi terdaftar</span>
+      </p>
+    </div>
+  </section>
 
   <!-- Toast / Message Box -->
-  <div id="toastContainer" class="no-print fixed top-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] sm:w-full pointer-events-none"></div>
+  <div id="toastContainer" class="no-print fixed top-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
 
   <!-- Loading Overlay -->
-  <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 max-w-xs w-full text-center space-y-3">
-      <div class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+      <div class="w-10 h-10 border-4 border-bondall-red border-t-transparent rounded-full animate-spin mx-auto"></div>
       <div class="text-sm font-bold text-slate-900" id="loadingTitle">Memproses Dokumen...</div>
       <p class="text-xs text-slate-500" id="loadingSub">Mengekstrak baris transaksi dan menghitung akumulasi Qty</p>
       <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-        <div id="loadingBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 10%"></div>
+        <div id="loadingProgressBar" class="h-full bg-gradient-to-r from-bondall-red to-bondall-gold transition-all duration-200 rounded-full" style="width: 12%"></div>
       </div>
     </div>
   </div>
 
   <!-- Modal Detail Transaksi & Koreksi Manual -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden">
       <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+          <div class="w-8 h-8 rounded-lg bg-bondall-navy text-bondall-champagne flex items-center justify-center">
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 id="modalTitle" class="text-sm font-bold text-slate-900">Inspeksi & Penyesuaian Item #<span id="modalItemNo">1</span></h3>
-            <p class="text-[11px] text-slate-500">Lihat rincian item, koreksi Qty, lepas pasangan, atau verifikasi manual</p>
+            <h3 class="text-sm font-bold text-slate-900">Inspeksi &amp; Penyesuaian Item #<span id="modalItemNo">1</span></h3>
+            <p class="text-[11px] text-slate-500">Lihat rincian nota, koreksi Qty, pasang/lepas pasangan, atau verifikasi manual</p>
           </div>
         </div>
         <button type="button" id="btnCloseModal" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 rounded-lg transition cursor-pointer" aria-label="Tutup modal">
@@ -83,29 +342,25 @@
         </button>
       </div>
 
-      <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+      <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="p-3.5 rounded-xl bg-blue-50/60 border border-blue-100">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-blue-700">Laporan Penjualan</div>
-              <span id="modalSalesCode" class="text-[10px] font-mono text-blue-600/80 truncate max-w-[110px]"></span>
-            </div>
-            <div class="text-xs font-semibold text-slate-900 min-h-[2rem]" id="modalSalesName">-</div>
-            <div class="mt-2 flex items-center justify-between">
-              <label for="modalEditSalesQty" class="text-xs text-slate-500">Qty Jual/Kuant:</label>
-              <input id="modalEditSalesQty" type="number" min="0" step="any" class="w-24 px-2.5 py-1 text-right text-xs font-bold font-mono text-slate-900 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="text-[10px] font-bold uppercase tracking-wider text-blue-700 mb-1">Laporan Penjualan</div>
+            <div class="text-xs font-semibold text-slate-900" id="modalSalesName">-</div>
+            <div class="text-[11px] font-mono text-bondall-red/80 mt-0.5" id="modalSalesCode"></div>
+            <div class="mt-2.5 flex items-center justify-between">
+              <span class="text-xs text-slate-500">Qty Jual/Kuant:</span>
+              <input id="modalEditSalesQty" type="number" step="any" class="w-24 px-2.5 py-1 text-right text-xs font-bold text-slate-900 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-bondall-red" />
             </div>
           </div>
 
           <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Sales Order (SO)</div>
-              <span id="modalSoCode" class="text-[10px] font-mono text-emerald-600/80 truncate max-w-[110px]"></span>
-            </div>
-            <div class="text-xs font-semibold text-slate-900 min-h-[2rem]" id="modalSoName">-</div>
-            <div class="mt-2 flex items-center justify-between">
-              <label for="modalEditSoQty" class="text-xs text-slate-500">Qty SO:</label>
-              <input id="modalEditSoQty" type="number" min="0" step="any" class="w-24 px-2.5 py-1 text-right text-xs font-bold font-mono text-slate-900 bg-white border border-emerald-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Sales Order (SO)</div>
+            <div class="text-xs font-semibold text-slate-900" id="modalSoName">-</div>
+            <div class="text-[11px] font-mono text-emerald-700/80 mt-0.5" id="modalSoCode"></div>
+            <div class="mt-2.5 flex items-center justify-between">
+              <span class="text-xs text-slate-500">Qty SO:</span>
+              <input id="modalEditSoQty" type="number" step="any" class="w-24 px-2.5 py-1 text-right text-xs font-bold text-slate-900 bg-white border border-emerald-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-bondall-red" />
             </div>
           </div>
         </div>
@@ -116,22 +371,21 @@
             <span>Sejajarkan / Pasangkan dengan Item Acuan</span>
           </div>
           <p class="text-[11px] text-amber-700">Pilih item acuan yang sesuai agar disejajarkan dalam satu baris dan langsung dihitung selisihnya:</p>
-          <select id="modalPairSelect" class="w-full px-3 py-2 text-xs bg-white border border-amber-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <select id="modalPairSelect" class="w-full px-3 py-2 text-xs bg-white border border-amber-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-bondall-red">
             <option value="">-- Pilih item pasangan --</option>
           </select>
         </div>
 
         <div>
           <label for="modalEditReason" class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Audit / Keterangan Status</label>
-          <input id="modalEditReason" type="text" placeholder="Tambahkan catatan (misal: Sudah dikonfirmasi ke admin SO)" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+          <input id="modalEditReason" type="text" placeholder="Tambahkan catatan (misal: Sudah dikonfirmasi ke admin SO)" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-bondall-red focus:bg-white" />
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-            <input id="modalForceMatch" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300" />
-            <span class="text-xs font-semibold text-slate-700">Tandai sebagai "Cocok (Terverifikasi)"</span>
+            <input id="modalForceMatch" type="checkbox" class="w-4 h-4 rounded text-bondall-red focus:ring-bondall-red border-slate-300" />
+            <span class="text-xs font-semibold text-slate-700">Tandai sebagai &ldquo;Cocok (Terverifikasi)&rdquo;</span>
           </label>
-
           <button type="button" id="btnUnpairModal" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition cursor-pointer">
             <i data-lucide="unlink" class="w-3.5 h-3.5"></i>
             <span>Lepas Pasangan</span>
@@ -141,42 +395,50 @@
 
       <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
         <button type="button" id="btnCancelModal" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 rounded-xl transition cursor-pointer">Batal</button>
-        <button type="button" id="btnSaveModal" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition cursor-pointer">Simpan Perubahan</button>
+        <button type="button" id="btnSaveModal" class="px-4 py-2 text-xs font-semibold text-white bg-bondall-red hover:bg-bondall-redDark rounded-xl shadow-sm transition cursor-pointer">Simpan Perubahan</button>
       </div>
     </div>
   </div>
 
   <!-- Navbar -->
-  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center shadow-sm shrink-0">
-          <i data-lucide="file-check-2" class="w-5 h-5"></i>
+  <header class="no-print bg-bondall-navy border-b border-white/10 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-bondall-red to-[#990e20] ring-2 ring-bondall-gold/45 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg viewBox="0 0 36 36" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M18 4 L29 8.2 V18 C29 24.8 23.8 29.8 18 32.5 C12.2 29.8 7 24.8 7 18 V8.2 Z" fill="rgba(255,255,255,0.12)" stroke="#ead3a1" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M13 18.2 L16.6 21.8 L23.5 14.2" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
-        <div class="min-w-0">
+        <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-none truncate">ProReconcile</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 whitespace-nowrap">SO & SALES AUDIT</span>
+            <h1 class="text-xl sm:text-2xl font-serif font-normal text-white tracking-tight leading-none">Pro<span class="italic text-bondall-champagne">Reconcile</span></h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-bondall-gold/15 text-bondall-champagne border border-bondall-gold/35">BONDALL AUDIT</span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5 hidden md:block truncate">Rekonsiliasi Otomatis Laporan Penjualan & Sales Order (Hungarian Optimal Alignment)</p>
+          <p class="text-[11px] text-slate-300 mt-0.5 hidden md:block">Rekonsiliasi Otomatis Laporan Penjualan &amp; Sales Order</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-2 sm:gap-2.5">
         <!-- Kontrol Sensitivitas Penyejajaran Nama Barang -->
-        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80" title="Atur sensitivitas pencocokan nama barang antara Laporan Penjualan dan Sales Order">
-          <span class="hidden lg:inline-flex items-center gap-1 pl-2 pr-1 text-[11px] font-bold text-slate-600">
-            <i data-lucide="sliders" class="w-3.5 h-3.5 text-indigo-600"></i>
+        <div class="flex items-center gap-1 bg-white/10 p-1 rounded-xl border border-white/15" title="Atur sensitivitas pencocokan nama barang antara Laporan Penjualan dan Sales Order">
+          <span class="hidden lg:inline-flex items-center gap-1 pl-2 pr-1 text-[11px] font-bold text-bondall-champagne">
+            <i data-lucide="sliders" class="w-3.5 h-3.5 text-bondall-gold"></i>
             <span>Sensitivitas:</span>
           </span>
-          <button type="button" data-sens="strict" class="sens-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">Ketat</button>
-          <button type="button" data-sens="normal" class="sens-btn active px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-indigo-700 shadow-sm transition cursor-pointer">Normal</button>
-          <button type="button" data-sens="loose" class="sens-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">Longgar</button>
+          <button type="button" data-sens="strict" class="sens-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-200 hover:text-white transition cursor-pointer">Ketat</button>
+          <button type="button" data-sens="normal" class="sens-btn active px-2.5 py-1 rounded-lg text-[11px] font-bold bg-bondall-red text-white shadow-sm transition cursor-pointer">Normal</button>
+          <button type="button" data-sens="loose" class="sens-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-200 hover:text-white transition cursor-pointer">Longgar</button>
         </div>
 
-        <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer" title="Bersihkan semua data">
+        <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-200 bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl transition cursor-pointer" title="Bersihkan semua data">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Reset</span>
+        </button>
+
+        <button id="btnLogout" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-bondall-red hover:bg-bondall-redDark rounded-xl shadow-sm transition cursor-pointer" title="Keluar ke halaman login">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Keluar</span>
         </button>
       </div>
     </div>
@@ -186,7 +448,7 @@
   <div class="hidden print-only max-w-7xl mx-auto px-6 pt-6 pb-4 border-b-2 border-slate-800">
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-xl font-bold text-slate-900">BERITA ACARA REKONSILIASI PENJUALAN & SALES ORDER</h1>
+        <h1 class="text-xl font-bold text-slate-900">BERITA ACARA REKONSILIASI PENJUALAN &amp; SALES ORDER</h1>
         <p class="text-xs text-slate-600 mt-1" id="printMetaFiles">Dokumen 1: - | Dokumen 2: -</p>
       </div>
       <div class="text-right text-xs text-slate-600">
@@ -205,71 +467,73 @@
       <div id="salesCard" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between transition-all">
         <div>
           <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-bondall-red border border-rose-200/80">
               <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
               DOKUMEN 1: LAPORAN PENJUALAN
             </span>
-            <span id="salesFileBadge" class="text-xs font-medium text-slate-400 text-right">Belum ada file</span>
+            <span id="salesFileBadge" class="text-xs font-medium text-slate-400">Belum ada file</span>
           </div>
-          <p class="text-xs text-slate-500 mb-4 leading-relaxed">Unggah satu atau banyak berkas sekaligus (<strong>10+ halaman/foto</strong>): <strong>PDF, Excel/CSV/ODS, JPG/PNG/WEBP, DOCX, TXT, JSON</strong>. Otomatis menggabungkan Qty &amp; mengenali kolom <strong>Qty, Jual, Kuant, Sale</strong>.</p>
+          <p class="text-xs text-slate-500 mb-3 leading-relaxed">Unggah satu atau banyak file Excel (<code class="text-slate-700 font-mono">.xlsx/.xls/.ods</code>), CSV/TSV, PDF (teks/scan), gambar (<code class="text-slate-700 font-mono">.jpg/.png</code>), Word (<code class="text-slate-700 font-mono">.docx</code>), TXT, atau JSON. Semua sheet Excel &amp; seluruh halaman PDF dibaca otomatis.</p>
         </div>
 
-        <label for="salesFileInput" id="salesDropzone" class="group relative flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/40 rounded-xl p-4 text-center cursor-pointer transition">
-          <div class="w-10 h-10 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-indigo-600 group-hover:scale-105 transition mb-2">
+        <label for="salesFileInput" id="salesDropzone" class="group relative flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-bondall-red bg-slate-50/70 hover:bg-rose-50/40 rounded-xl p-5 text-center cursor-pointer transition">
+          <div class="w-11 h-11 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-bondall-red group-hover:scale-105 transition mb-2.5">
             <i data-lucide="upload-cloud" class="w-5 h-5"></i>
           </div>
-          <p class="text-sm font-semibold text-slate-800 break-words px-2" id="salesFileName">Klik atau seret 1 / banyak berkas Penjualan</p>
-          <p class="text-[11px] text-slate-400 mt-1">PDF, XLSX/XLS/XLSM/ODS/CSV/TSV, JPG/PNG/WEBP/BMP, DOCX, TXT, JSON</p>
-          <input id="salesFileInput" type="file" multiple accept=".xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.tsv,.pdf,.docx,.txt,.log,.json,.jpg,.jpeg,.png,.webp,.bmp,.gif,.tif,.tiff,image/*" class="hidden" />
+          <p class="text-sm font-semibold text-slate-800 break-all px-2" id="salesFileName">Klik atau seret file Laporan Penjualan</p>
+          <p class="text-[11px] text-slate-400 mt-1">Bisa pilih banyak file sekaligus (multi-halaman &amp; OCR otomatis)</p>
+          <input id="salesFileInput" type="file" multiple accept=".xlsx,.xls,.ods,.csv,.tsv,.pdf,.jpg,.jpeg,.png,.webp,.bmp,.gif,.tif,.tiff,.docx,.txt,.log,.json" class="hidden" />
         </label>
-        <div id="salesFileList" class="hidden mt-3 space-y-1.5 max-h-28 overflow-y-auto pr-1"></div>
+
+        <div id="salesFileList" class="hidden mt-3 space-y-1.5"></div>
       </div>
 
       <!-- Card 2: Sales Order (SO) -->
       <div id="soCard" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between transition-all">
         <div>
           <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#0b1c34]/8 text-bondall-navy border border-[#cfa84a]/45">
               <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
               DOKUMEN 2: SALES ORDER (SO)
             </span>
-            <span id="soFileBadge" class="text-xs font-medium text-slate-400 text-right">Belum ada file</span>
+            <span id="soFileBadge" class="text-xs font-medium text-slate-400">Belum ada file</span>
           </div>
-          <p class="text-xs text-slate-500 mb-4 leading-relaxed">Unggah satu atau banyak berkas Sales Order (<strong>10+ halaman/foto</strong>): <strong>PDF, Excel/CSV/ODS, JPG/PNG/WEBP, DOCX, TXT, JSON</strong> (termasuk format SOK Bondall).</p>
+          <p class="text-xs text-slate-500 mb-3 leading-relaxed">Unggah satu atau banyak file PDF, gambar scan, Excel/CSV/TSV/ODS, Word (<code class="text-slate-700 font-mono">.docx</code>), TXT, atau JSON Sales Order (termasuk format SOK Bondall) sebagai acuan pembanding.</p>
         </div>
 
-        <label for="soFileInput" id="soDropzone" class="group relative flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/70 hover:bg-emerald-50/40 rounded-xl p-4 text-center cursor-pointer transition">
-          <div class="w-10 h-10 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-emerald-600 group-hover:scale-105 transition mb-2">
+        <label for="soFileInput" id="soDropzone" class="group relative flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-bondall-gold bg-slate-50/70 hover:bg-amber-50/35 rounded-xl p-5 text-center cursor-pointer transition">
+          <div class="w-11 h-11 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-bondall-navy group-hover:scale-105 transition mb-2.5">
             <i data-lucide="upload-cloud" class="w-5 h-5"></i>
           </div>
-          <p class="text-sm font-semibold text-slate-800 break-words px-2" id="soFileName">Klik atau seret 1 / banyak berkas Sales Order (SO)</p>
-          <p class="text-[11px] text-slate-400 mt-1">PDF, XLSX/XLS/XLSM/ODS/CSV/TSV, JPG/PNG/WEBP/BMP, DOCX, TXT, JSON</p>
-          <input id="soFileInput" type="file" multiple accept=".xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.tsv,.pdf,.docx,.txt,.log,.json,.jpg,.jpeg,.png,.webp,.bmp,.gif,.tif,.tiff,image/*" class="hidden" />
+          <p class="text-sm font-semibold text-slate-800 break-all px-2" id="soFileName">Klik atau seret file Sales Order (SO)</p>
+          <p class="text-[11px] text-slate-400 mt-1">Bisa pilih banyak file sekaligus (.pdf, .xlsx, .jpg, .png, .docx, dll.)</p>
+          <input id="soFileInput" type="file" multiple accept=".pdf,.xlsx,.xls,.ods,.csv,.tsv,.jpg,.jpeg,.png,.webp,.bmp,.gif,.tif,.tiff,.docx,.txt,.log,.json" class="hidden" />
         </label>
-        <div id="soFileList" class="hidden mt-3 space-y-1.5 max-h-28 overflow-y-auto pr-1"></div>
+
+        <div id="soFileList" class="hidden mt-3 space-y-1.5"></div>
       </div>
     </section>
 
     <!-- Summary KPI Cards -->
     <section id="summarySection" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:px-6 shadow-sm print-shadow-none">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Akurasi Rekonsiliasi Item</span>
             <span id="matchRateBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">100%</span>
-            <span id="activeSensLabel" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">Mode: Normal (≥55%)</span>
+            <span id="activeSensLabel" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-bondall-navy border border-bondall-gold/45">Mode: Normal (&ge;55%)</span>
           </div>
           <div class="text-xs text-slate-500" id="reconcileTimestamp">Diperbarui baru saja</div>
         </div>
         <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
-          <div id="matchProgressBar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
-          <div id="qtyDiffProgressBar" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%"></div>
-          <div id="unpairedProgressBar" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
+          <div id="matchProgressBar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%" title="Cocok"></div>
+          <div id="diffProgressBar" class="bg-rose-500 h-full transition-all duration-500" style="width: 0%" title="Selisih Qty"></div>
+          <div id="warningProgressBar" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%" title="Perlu Dicek / Hanya di satu dokumen"></div>
         </div>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[11px] text-slate-500">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Cocok: <strong id="legendMatched" class="text-slate-700">0</strong></span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Selisih Qty / Cek Varian: <strong id="legendDiff" class="text-slate-700">0</strong></span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Belum Berpasangan: <strong id="legendUnpaired" class="text-slate-700">0</strong></span>
+        <div class="flex flex-wrap items-center gap-4 mt-2 text-[11px] text-slate-500">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Cocok</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Selisih Qty</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Perlu Dicek / Belum Berpasangan</span>
         </div>
       </div>
 
@@ -298,10 +562,10 @@
         <div class="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/30 p-4 shadow-sm print-shadow-none">
           <div class="flex items-center justify-between text-emerald-700 text-xs font-semibold mb-1">
             <span>Item Cocok (Match)</span>
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-bondall-navy"></i>
           </div>
           <div class="text-2xl font-extrabold text-emerald-700" id="statMatched">0</div>
-          <div class="text-xs text-emerald-600/90 mt-1">Nama & Qty sesuai</div>
+          <div class="text-xs text-bondall-navy/90 mt-1">Nama &amp; Qty sesuai</div>
         </div>
 
         <div class="bg-white rounded-2xl border border-amber-200 bg-amber-50/30 p-4 shadow-sm print-shadow-none">
@@ -310,7 +574,7 @@
             <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
           </div>
           <div class="text-2xl font-extrabold text-amber-700" id="statMismatch">0</div>
-          <div class="text-xs text-amber-600/90 mt-1">Beda Qty / varian / lampiran lain</div>
+          <div class="text-xs text-amber-600/90 mt-1">Beda Qty / satuan / lampiran lain</div>
         </div>
       </div>
     </section>
@@ -335,17 +599,17 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <div class="relative flex-1 sm:flex-initial min-w-[140px]">
-            <select id="storeFilter" class="w-full sm:w-44 px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <div class="relative flex-1 sm:flex-initial">
+            <select id="storeFilter" class="w-full sm:w-48 px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-bondall-red">
               <option value="all">Semua Toko</option>
             </select>
           </div>
-          <div class="relative flex-1 sm:flex-initial min-w-[180px]">
+          <div class="relative flex-1 sm:flex-initial">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="searchInput" type="text" placeholder="Cari barang, kode, atau status..." class="w-full sm:w-60 pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+            <input id="searchInput" type="text" placeholder="Cari barang, kode, atau status..." class="w-full sm:w-60 pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-bondall-red focus:bg-white transition" />
           </div>
 
-          <button id="btnExportExcel" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition cursor-pointer">
+          <button id="btnExportExcel" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-bondall-navy hover:bg-bondall-navySoft rounded-xl shadow-sm transition cursor-pointer">
             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
             <span>Ekspor Excel</span>
           </button>
@@ -364,7 +628,7 @@
 
       <!-- Responsive Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[780px]">
+        <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
               <th class="py-3.5 px-3 w-12 text-center">No</th>
@@ -373,7 +637,7 @@
               <th class="py-3.5 px-4">Nama Barang (Sales Order)</th>
               <th class="py-3.5 px-3 text-center w-24">Qty SO</th>
               <th class="py-3.5 px-3 text-center w-20">Selisih</th>
-              <th class="py-3.5 px-4 w-72">Status & Kemiripan</th>
+              <th class="py-3.5 px-4 w-72">Status &amp; Kemiripan</th>
               <th class="no-print py-3.5 px-3 text-center w-16">Aksi</th>
             </tr>
           </thead>
@@ -391,10 +655,10 @@
 
       <!-- Catatan Pengecekan Otomatis -->
       <div id="auditNotesSection" class="hidden p-5 sm:p-6 bg-slate-50/80 border-t border-slate-200">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-            <i data-lucide="clipboard-check" class="w-4 h-4 text-indigo-600"></i>
-            <span>Catatan Pengecekan & Audit:</span>
+            <i data-lucide="clipboard-check" class="w-4 h-4 text-bondall-red"></i>
+            <span>Catatan Pengecekan &amp; Audit:</span>
           </h3>
           <span class="no-print text-[11px] text-slate-400">Klik ikon pensil pada baris tabel untuk menyesuaikan Qty atau pasangan</span>
         </div>
@@ -404,52 +668,48 @@
 
     <!-- Empty Initial State -->
     <section id="initialGuide" class="no-print bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center max-w-3xl mx-auto shadow-sm">
-      <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 border border-indigo-100">
-        <i data-lucide="arrow-left-right" class="w-7 h-7"></i>
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-bondall-navy to-[#1b355c] text-bondall-champagne flex items-center justify-center mx-auto mb-4 ring-4 ring-bondall-gold/20 shadow-md">
+        <svg viewBox="0 0 36 36" class="w-8 h-8" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18 4 L29 8.2 V18 C29 24.8 23.8 29.8 18 32.5 C12.2 29.8 7 24.8 7 18 V8.2 Z" fill="rgba(211,18,42,0.22)" stroke="#cfa84a" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M13 18.2 L16.6 21.8 L23.5 14.2" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
-      <h2 class="text-base sm:text-xl font-extrabold text-slate-900 mb-2">Rekonsiliasi Otomatis Penjualan & Sales Order</h2>
-      <p class="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xl mx-auto mb-5">
-        Unggah <strong>Laporan Penjualan</strong> (Excel/CSV/PDF) dan <strong>Sales Order</strong> (PDF/Excel/CSV). Sistem otomatis menggabungkan transaksi lintas tanggal, membaca kolom <strong>Qty / Jual / Kuant / Sale</strong>, serta menyejajarkan nama barang menggunakan <strong>Hungarian Optimal Alignment</strong>.
+      <h2 class="text-base sm:text-xl font-extrabold text-slate-900 mb-2">Rekonsiliasi Otomatis Penjualan &amp; Sales Order</h2>
+      <p class="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xl mx-auto mb-6">
+        Unggah <strong>Laporan Penjualan</strong> dan <strong>Sales Order</strong> dalam berbagai format (PDF, Excel, CSV, gambar scan, Word, TXT, atau JSON). Sistem menggabungkan seluruh file &amp; halaman secara otomatis lalu menyejajarkan item menggunakan <strong>Hungarian Optimal Alignment</strong>.
       </p>
-
-      <div class="mb-6">
-        <button id="btnLoadDemo" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition cursor-pointer">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>Coba dengan Data Simulasi</span>
-        </button>
-      </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
           <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1">
-            <i data-lucide="cpu" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <i data-lucide="cpu" class="w-3.5 h-3.5 text-bondall-red"></i>
             <span>Hungarian Alignment</span>
           </div>
           <p class="text-[11px] text-slate-500">Optimasi global pencocokan nama barang + pengatur sensitivitas (Ketat / Normal / Longgar).</p>
         </div>
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
           <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1">
-            <i data-lucide="scan-text" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <span>Smart PDF & OCR Parser</span>
+            <i data-lucide="scan-text" class="w-3.5 h-3.5 text-bondall-navy"></i>
+            <span>Multi-Format &amp; OCR Cepat</span>
           </div>
-          <p class="text-[11px] text-slate-500">Membaca laporan toko (Misi Depo, Depo Rajawali) & SO SOK meski kolom Qty bergeser saat scan.</p>
+          <p class="text-[11px] text-slate-500">Worker OCR dipakai ulang antar halaman dengan peningkatan kontras otomatis untuk dokumen scan tebal.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
           <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-blue-600"></i>
-            <span>Audit Satuan & Lampiran</span>
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-bondall-red"></i>
+            <span>Audit Satuan &amp; Lampiran</span>
           </div>
-          <p class="text-[11px] text-slate-500">Mendeteksi beda satuan (1LTR vs 1 KG, 500GR vs 500 ML) & item terpisah seperti Bondjin.</p>
+          <p class="text-[11px] text-slate-500">Mendeteksi beda satuan (1LTR vs 1 KG, 500GR vs 500 ML), angka lokal Indonesia, &amp; lampiran Bondjin.</p>
         </div>
       </div>
     </section>
 
   </main>
 
-  <footer class="no-print bg-white border-t border-slate-200 py-4 mt-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-      <span>ProReconcile — Alat Bantu Audit & Rekonsiliasi Administrasi Penjualan</span>
-      <span>Pemrosesan data 100% lokal di browser (file tidak diunggah ke server)</span>
+  <footer class="no-print bg-bondall-navy border-t border-bondall-gold/25 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300">
+      <span><strong class="text-bondall-champagne">Bondall ProReconcile</strong> — Alat Bantu Audit &amp; Rekonsiliasi Administrasi Penjualan</span>
+      <span>Pemrosesan 100% lokal di browser (Aman &amp; Tanpa Unggah ke Server)</span>
     </div>
   </footer>
 
@@ -465,13 +725,13 @@
     };
 
     const appState = {
+      salesFiles: [], // [{ id, name, items, meta, storeName }]
+      soFiles: [],
       salesFileName: '',
       soFileName: '',
       salesStoreName: '',
       soStoreName: '',
       storeFilter: 'all',
-      salesFiles: [],
-      soFiles: [],
       salesItems: [],
       soItems: [],
       results: [],
@@ -561,7 +821,6 @@
       "7000600176": "AQDA18"
     };
 
-    // Ekspansi kode ringkas SO ke nama kanonik lengkap
     const SO_CODE_EXPANSION = {
       "BE1": "BONDCRETE EKONOMIS 1 KG",
       "BE4": "BONDCRETE EKONOMIS 4 KG",
@@ -623,15 +882,13 @@
       "BSTD1": "B-STONE DOFF 1 KG"
     };
 
-    function setLoading(isLoading, title = 'Memproses Dokumen...', sub = 'Mengekstrak baris transaksi dan menghitung akumulasi Qty', pct = null) {
+    function setLoading(isLoading, title = 'Memproses Dokumen...', sub = 'Mengekstrak baris transaksi dan menghitung akumulasi Qty', progress = null) {
       const overlay = document.getElementById('loadingOverlay');
       document.getElementById('loadingTitle').textContent = title;
       document.getElementById('loadingSub').textContent = sub;
-      const bar = document.getElementById('loadingBar');
-      if (bar && pct !== null) {
-        bar.style.width = `${Math.max(5, Math.min(100, pct))}%`;
-      } else if (bar && isLoading) {
-        bar.style.width = '20%';
+      const bar = document.getElementById('loadingProgressBar');
+      if (bar && typeof progress === 'number') {
+        bar.style.width = `${Math.max(5, Math.min(100, progress))}%`;
       }
       overlay.classList.toggle('hidden', !isLoading);
     }
@@ -651,52 +908,78 @@
       setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-x-4');
         setTimeout(() => toast.remove(), 300);
-      }, 3500);
+      }, 3600);
     }
 
-    // Parser angka serbaguna (mendukung format Indonesia 1.234,56 dan internasional 1,234.56)
+    // Parser angka lokal yang akurat (mendukung format Indonesia 1.250,50 & internasional 1,250.50)
     function parseLocalizedNumber(raw) {
+      if (raw === null || raw === undefined) return NaN;
       if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
-      let s = String(raw || '').trim().replace(/\s+/g, '');
+      let s = String(raw).trim().replace(/\s+/g, '');
       if (!s) return NaN;
-      // Format Indonesia penuh: 1.234.567 atau 1.234,56
-      if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(s)) {
-        return parseFloat(s.replace(/\./g, '').replace(',', '.'));
+      // Buang simbol mata uang jika ikut terbawa
+      s = s.replace(/^(?:rp\.?|idr)/i, '').trim();
+      const hasComma = s.includes(',');
+      const hasDot = s.includes('.');
+
+      if (hasComma && hasDot) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+          // Format Indonesia: 1.250,50
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          // Format US: 1,250.50
+          s = s.replace(/,/g, '');
+        }
+      } else if (hasComma) {
+        // 1,250 atau 1,500,000 (ribuan) vs 1,5 (desimal)
+        if (/^-?\d{1,3}(?:,\d{3})+$/.test(s)) {
+          s = s.replace(/,/g, '');
+        } else {
+          s = s.replace(',', '.');
+        }
+      } else if (hasDot) {
+        // 1.250 atau 1.500.000 (ribuan Indonesia) vs 1.5 (desimal)
+        if (/^-?\d{1,3}(?:\.\d{3})+$/.test(s)) {
+          s = s.replace(/\./g, '');
+        }
       }
-      // Format US penuh: 1,234,567 atau 1,234.56
-      if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(s)) {
-        return parseFloat(s.replace(/,/g, ''));
-      }
-      // Satu koma tanpa titik: anggap desimal Indonesia (misal 1,5)
-      if (/^\d+,\d{1,2}$/.test(s)) {
-        return parseFloat(s.replace(',', '.'));
-      }
-      return parseFloat(s.replace(/,/g, ''));
+
+      const num = parseFloat(s);
+      return Number.isFinite(num) ? num : NaN;
     }
 
-    function normalizeCodeKey(code) {
-      return String(code || '').toUpperCase().replace(/\s+/g, '').trim();
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function formatNumberId(num) {
-      const n = Number(num || 0);
-      if (!Number.isFinite(n)) return '0';
-      return n.toLocaleString('id-ID', { maximumFractionDigits: 4 });
+    // Peningkatan kontras gambar (grayscale) sebelum OCR agar teks tipis lebih jelas terbaca
+    function enhanceCanvasForOcr(canvas) {
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const enhanced = gray < 155 ? Math.max(0, gray * 0.72) : Math.min(255, gray * 1.12);
+        d[i] = d[i + 1] = d[i + 2] = enhanced;
+      }
+      ctx.putImageData(imgData, 0, 0);
     }
 
-    // Ekstraksi Fitur Kunci Produk untuk Pencocokan Cerdas
     function extractProductSignature(rawName, rawCode = '') {
       let s = (rawName || '').toUpperCase().trim();
       const upperCode = (rawCode || '').toUpperCase().trim();
-      const lookupCode = s && SO_CODE_EXPANSION[s] ? s : (SO_CODE_EXPANSION[upperCode] ? upperCode : '');
 
-      if ((!s || lookupCode === s) && lookupCode) {
-        s = SO_CODE_EXPANSION[lookupCode];
+      if ((!s || SO_CODE_EXPANSION[s]) && SO_CODE_EXPANSION[s || upperCode]) {
+        s = SO_CODE_EXPANSION[s || upperCode];
       }
 
-      // Normalisasi typo OCR & variasi penamaan toko
-      s = s.replace(/\bDECK\s*(?:N|IN|AND)\s*WALL\b/g, 'DECK AND WALL')
-           .replace(/DECK\s*&\s*WALL/g, 'DECK AND WALL')
+      s = s.replace(/\bDECK\s*(?:N|IN|AND|&)\s*WALL\b/g, 'DECK AND WALL')
            .replace(/\bDECKIN\s*WALL\b/g, 'DECK AND WALL')
            .replace(/\bBEAT\s*MOLD(?:\s+PEMBERSIH\s+LUMUT(?:\s+DAN)?)?\b/g, 'BEAT MOLD')
            .replace(/\bB-STONE(?:\s+COATING\s+BATU\s+ALAM)?\s+DOFF\b/g, 'B-STONE DOFF')
@@ -726,14 +1009,12 @@
            .replace(/\s+/g, ' ')
            .trim();
 
-      // Deteksi ukuran/kemasan (menyamakan 1LTR <-> 1KG dan 500ML <-> 500G sambil mencatat rawSize)
       let size = '';
       let rawSize = '';
-      const sizeMatch = s.match(/(\d+(?:[.,]\d+)?)\s*(KG|GR|GRAM|GRM|G|ML|LTR|LITER|L)\b/);
+      const sizeMatch = s.match(/(\d+(?:[.,]\d+)?)\s*(KG|GR|GRAM|GRM|G|ML|LTR|LITER)\b/);
       if (sizeMatch) {
         const num = sizeMatch[1].replace(',', '.');
         let unit = sizeMatch[2];
-        if (unit === 'L') unit = 'LTR';
         rawSize = `${num}${unit}`;
         if (unit === 'GRAM' || unit === 'GRM' || unit === 'GR') unit = 'G';
         if (unit === 'LITER') unit = 'LTR';
@@ -744,7 +1025,6 @@
         size = '1KG';
       }
 
-      // Deteksi lini produk utama
       const lines = [
         'AQUADEFEN', 'AQUATITE', 'BITUMEN', 'B TON', 'DECK AND WALL',
         'NEGATIVE WATERPRO', 'SHOWERPRO', 'SANITAIRPRO', 'TILE CLEANER', 'TILE GROUT',
@@ -755,11 +1035,9 @@
       ];
       const matchedLine = lines.find(l => s.includes(l)) || '';
 
-      // Deteksi warna & varian khusus
       const colors = ['SOLAR', 'ABU', 'PUTIH', 'BIRU', 'CLEAR', 'WARM BROWN', 'COKELAT', 'CREAM', 'HIJAU', 'HITAM', 'CHARCOAL', 'MARON', 'MERAH'];
       const matchedColor = colors.find(c => new RegExp(`\\b${c}\\b`).test(s)) || '';
 
-      // Khusus seri BONDJIN: sertakan nomor seri di key agar tidak tercampur
       let serialTag = '';
       if (matchedLine === 'BONDJIN') {
         const mSerial = s.match(/BONDJIN\s+([0-9A-Z-]+)/);
@@ -782,7 +1060,7 @@
     }
 
     function tokenizeName(str) {
-      const stopWords = new Set(['BONDALL', 'LEM', 'CAT', 'PELAPIS', 'ANTI', 'BOCOR', 'DAN', 'SERBAGUNA', 'KG', 'GR', 'GRM', 'GRAM', 'G', 'ML', 'LTR', 'LITER', 'L', 'KLG', 'GLN', 'PAIL', 'BH', 'PCS', 'PEMBERSIH', 'LUMUT', 'COATING', 'BATU', 'ALAM', 'FULASEAL', '701', 'SBR']);
+      const stopWords = new Set(['BONDALL', 'LEM', 'CAT', 'PELAPIS', 'ANTI', 'BOCOR', 'DAN', 'SERBAGUNA', 'KG', 'GR', 'GRM', 'GRAM', 'G', 'ML', 'LTR', 'LITER', 'KLG', 'GLN', 'PAIL', 'BH', 'PCS', 'PEMBERSIH', 'LUMUT', 'COATING', 'BATU', 'ALAM', 'FULASEAL', '701', 'SBR']);
       return str
         .replace(/[^A-Z0-9\s]/g, ' ')
         .split(/\s+/)
@@ -809,17 +1087,9 @@
       if (!sigA || !sigB) return 0;
       const cfg = SENSITIVITY_CONFIG[sensMode] || SENSITIVITY_CONFIG.normal;
 
-      // Jangan pernah sejajarkan BONDJIN dengan produk non-BONDJIN
       if ((sigA.line === 'BONDJIN') !== (sigB.line === 'BONDJIN')) return 0;
-
-      // Penegakan aturan Ketat / Normal untuk ukuran kemasan & warna
-      if (cfg.requireExactSize && sigA.size && sigB.size && sigA.size !== sigB.size) {
-        return 0;
-      }
-      if (cfg.requireExactColor && sigA.color && sigB.color && sigA.color !== sigB.color) {
-        return 0;
-      }
-
+      if (cfg.requireExactSize && sigA.size && sigB.size && sigA.size !== sigB.size) return 0;
+      if (cfg.requireExactColor && sigA.color && sigB.color && sigA.color !== sigB.color) return 0;
       if (sigA.key && sigB.key && sigA.key === sigB.key) return 1.0;
 
       let structuralScore = 0;
@@ -864,7 +1134,6 @@
       return Math.min(1.0, Math.max(normStructural * 0.65 + tokenSim * 0.35, tokenSim * 0.75 + charSim * 0.25));
     }
 
-    // Hungarian Algorithm (Maximum Weight Bipartite Matching) untuk Penyejajaran Global Optimal
     function solveOptimalAlignment(salesSubset, soSubset, sensMode) {
       const n = salesSubset.length;
       const m = soSubset.length;
@@ -886,8 +1155,6 @@
           }
         }
       }
-
-      if (maxWeight === 0) return [];
 
       const cost = Array.from({ length: dim }, (_, i) =>
         Array.from({ length: dim }, (_, j) => maxWeight - weights[i][j])
@@ -956,127 +1223,6 @@
       return pairs;
     }
 
-    // Parsing File Excel / XLSM / XLSB / ODS / CSV / TSV (membaca SEMUA sheet dalam workbook)
-    async function parseSpreadsheetFile(file) {
-      if (!window.XLSX) throw new Error('Mesin pembaca spreadsheet belum termuat. Periksa koneksi internet.');
-      const ext = file.name.split('.').pop().toLowerCase();
-      let workbook;
-      if (ext === 'csv' || ext === 'tsv') {
-        const text = await file.text();
-        workbook = XLSX.read(text, { type: 'string', FS: ext === 'tsv' ? '\t' : undefined });
-      } else {
-        const buffer = await file.arrayBuffer();
-        workbook = XLSX.read(buffer, { type: 'array' });
-      }
-
-      const isQtyHeader = (c) => /^(?:qty|jual|kuant\.?|kuantitas|jumlah|quantity|sale|sales|vol|volume)$/i.test(c) || c.includes('kuant') || c.includes('qty');
-      const map = new Map();
-      let hasStoreColumn = false;
-      let detectedStore = '';
-      let parsedSheetCount = 0;
-
-      for (const sheetName of workbook.SheetNames) {
-        const sheet = workbook.Sheets[sheetName];
-        if (!sheet) continue;
-        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-        if (!rows || rows.length === 0) continue;
-
-        let headerIdx = -1;
-        let colName = -1, colQty = -1, colCode = -1, colDate = -1, colUom = -1, colStore = -1;
-
-        for (let i = 0; i < rows.length; i++) {
-          const rowStr = rows[i].map(c => String(c).toLowerCase().trim());
-          const nameIdx = rowStr.findIndex(c =>
-            c.includes('product name') || c.includes('nama barang') || c.includes('nama produk') ||
-            c.includes('description') || c.includes('deskripsi') || c.includes('item name') || c === 'barang' || c === 'produk'
-          );
-          const qtyIdx = rowStr.findIndex(c => isQtyHeader(c));
-          if (nameIdx !== -1 && qtyIdx !== -1) {
-            headerIdx = i;
-            colName = nameIdx;
-            colQty = qtyIdx;
-            colStore = rowStr.findIndex(c => c === 'site name' || c === 'store name' || c === 'nama toko' || c === 'toko' || c === 'branch name');
-            colCode = rowStr.findIndex(c => c.includes('product code') || c.includes('kode') || c === 'item' || c === 'sku' || c === 'barcode');
-            colDate = rowStr.findIndex(c => c.includes('date') || c.includes('tanggal') || c.includes('tgl') || c.includes('nota'));
-            colUom = rowStr.findIndex(c => c === 'uom' || c === 'sat' || c.includes('satuan') || c === 'unit' || c === 'unit of measure');
-            break;
-          }
-        }
-
-        if (headerIdx === -1) {
-          const sampleRows = rows.filter(r => r.some(c => String(c).trim() !== ''));
-          if (sampleRows.length > 0) {
-            const colCount = Math.max(...sampleRows.map(r => r.length));
-            let bestTextCol = -1, maxTextScore = 0;
-            let bestQtyCol = -1, maxQtyScore = 0;
-
-            for (let c = 0; c < colCount; c++) {
-              let textScore = 0, qtyScore = 0;
-              for (const r of sampleRows) {
-                const val = String(r[c] || '').trim();
-                if (!val) continue;
-                if (/[A-Za-z]{3,}/.test(val) && val.length >= 5) textScore += val.length;
-                const num = parseLocalizedNumber(val);
-                if (!isNaN(num) && num > 0 && num < 50000 && !val.includes('-')) qtyScore += 10;
-              }
-              if (textScore > maxTextScore) { maxTextScore = textScore; bestTextCol = c; }
-              if (qtyScore > maxQtyScore && c !== bestTextCol) { maxQtyScore = qtyScore; bestQtyCol = c; }
-            }
-
-            if (bestTextCol !== -1 && bestQtyCol !== -1) {
-              headerIdx = -1;
-              colName = bestTextCol;
-              colQty = bestQtyCol;
-            }
-          }
-        }
-
-        if (colName === -1 || colQty === -1) continue;
-        if (colStore !== -1) hasStoreColumn = true;
-        if (!detectedStore) {
-          detectedStore = detectStoreNameFromContent(rows.slice(0, Math.min(rows.length, 30)).map(r => r.join(' ')).join('\n'));
-        }
-
-        let sheetAdded = 0;
-        for (let r = headerIdx + 1; r < rows.length; r++) {
-          const row = rows[r];
-          const rawName = String(row[colName] || '').trim();
-          const rawCode = colCode !== -1 ? String(row[colCode] || '').trim() : '';
-          const rawDate = colDate !== -1 ? formatShortDate(String(row[colDate] || '').trim()) : null;
-          const rawUom = colUom !== -1 ? String(row[colUom] || '').trim() : '';
-          const rawStore = colStore !== -1 ? String(row[colStore] || '').trim() : '';
-          const qtyVal = parseLocalizedNumber(row[colQty]);
-
-          if (!rawName || isNaN(qtyVal) || qtyVal <= 0) continue;
-          if (/^(grand\s*)?total|sub\s*total|nama\s*barang|product\s*name/i.test(rawName)) continue;
-
-          const sig = extractProductSignature(rawName, rawCode);
-          const storeKey = rawStore || '';
-          const groupKey = `${storeKey}__${sig.key || (rawCode ? `${rawCode}__${rawName}` : rawName)}`;
-
-          if (!map.has(groupKey)) {
-            map.set(groupKey, { code: rawCode, name: rawName, qty: 0, details: [], storeName: rawStore });
-          }
-          const entry = map.get(groupKey);
-          entry.qty = Number((entry.qty + qtyVal).toFixed(4));
-          entry.details.push({ date: rawDate, qty: qtyVal, uom: rawUom, sheet: sheetName });
-          sheetAdded++;
-        }
-        if (sheetAdded > 0) parsedSheetCount++;
-      }
-
-      if (map.size === 0) {
-        throw new Error('Tidak ada baris Nama Barang dan Qty/Jual/Kuant/Sale yang valid pada berkas spreadsheet ini.');
-      }
-
-      const parsedItems = Array.from(map.values());
-      parsedItems.detectedStoreName = detectedStore;
-      parsedItems.hasStoreColumn = hasStoreColumn;
-      parsedItems.pageCount = parsedSheetCount || 1;
-      parsedItems.unitLabel = parsedSheetCount > 1 ? 'sheet' : '';
-      return parsedItems;
-    }
-
     function formatShortDate(str) {
       if (!str) return null;
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -1095,247 +1241,330 @@
       return { short: str, full: str };
     }
 
-    // Worker OCR yang dapat dipakai ulang agar OCR 10+ halaman PDF / banyak foto JPG jauh lebih cepat
-    let sharedOcrWorkerPromise = null;
-    async function getOcrWorker() {
+    // Parsing Excel / ODS / CSV / TSV — membaca SEMUA sheet di workbook
+    async function parseSpreadsheetFile(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      let workbook;
+      if (ext === 'csv' || ext === 'tsv') {
+        const text = await file.text();
+        workbook = XLSX.read(text, { type: 'string' });
+      } else {
+        const buffer = await file.arrayBuffer();
+        workbook = XLSX.read(buffer, { type: 'array' });
+      }
+
+      const map = new Map();
+      let hasStoreColumn = false;
+      let detectedStoreName = '';
+      let validSheetCount = 0;
+
+      const isQtyHeader = (c) =>
+        /^(?:qty|jual|kuant\.?|kuantitas|jumlah|quantity|sale|sales|vol|volume)$/i.test(c) ||
+        c.includes('kuant') ||
+        c.includes('qty');
+
+      for (const sheetName of workbook.SheetNames) {
+        const sheet = workbook.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+        if (!rows.length) continue;
+
+        if (!detectedStoreName) {
+          detectedStoreName = detectStoreNameFromContent(rows.slice(0, Math.min(rows.length, 30)).map(r => r.join(' ')).join('\n'));
+        }
+
+        let headerIdx = -1;
+        let colName = -1, colQty = -1, colCode = -1, colDate = -1, colUom = -1, colStore = -1;
+
+        for (let i = 0; i < Math.min(rows.length, 80); i++) {
+          const rowStr = rows[i].map(c => String(c).toLowerCase().trim());
+          const nameIdx = rowStr.findIndex(c =>
+            c.includes('product name') || c.includes('nama barang') || c.includes('nama produk') ||
+            c.includes('description') || c.includes('deskripsi') || c.includes('item name') || c === 'barang' || c === 'produk'
+          );
+          const qtyIdx = rowStr.findIndex(c => isQtyHeader(c));
+          if (nameIdx !== -1 && qtyIdx !== -1) {
+            headerIdx = i;
+            colName = nameIdx;
+            colQty = qtyIdx;
+            colStore = rowStr.findIndex(c => c === 'site name' || c === 'store name' || c === 'nama toko' || c === 'toko' || c === 'branch name');
+            colCode = rowStr.findIndex(c => c.includes('product code') || c.includes('kode') || c === 'item' || c === 'sku' || c === 'barcode');
+            colDate = rowStr.findIndex(c => c.includes('date') || c.includes('tanggal') || c.includes('tgl') || c.includes('nota'));
+            colUom = rowStr.findIndex(c => c === 'uom' || c === 'sat' || c.includes('satuan') || c === 'unit' || c.includes('unit of measure'));
+            break;
+          }
+        }
+
+        if (headerIdx === -1) {
+          const sampleRows = rows.filter(r => r.some(c => String(c).trim() !== ''));
+          if (sampleRows.length > 0) {
+            const colCount = Math.max(...sampleRows.map(r => r.length));
+            let bestTextCol = -1, maxTextScore = 0;
+            let bestQtyCol = -1, maxQtyScore = 0;
+            for (let c = 0; c < colCount; c++) {
+              let textScore = 0, qtyScore = 0;
+              for (const r of sampleRows) {
+                const val = String(r[c] || '').trim();
+                if (!val) continue;
+                if (/[A-Za-z]{3,}/.test(val) && val.length >= 5) textScore += val.length;
+                const num = parseLocalizedNumber(val);
+                if (Number.isFinite(num) && num > 0 && num < 50000 && !val.includes('-')) qtyScore += 10;
+              }
+              if (textScore > maxTextScore) { maxTextScore = textScore; bestTextCol = c; }
+              if (qtyScore > maxQtyScore && c !== bestTextCol) { maxQtyScore = qtyScore; bestQtyCol = c; }
+            }
+            if (bestTextCol !== -1 && bestQtyCol !== -1) {
+              colName = bestTextCol;
+              colQty = bestQtyCol;
+            }
+          }
+        }
+
+        if (colName === -1 || colQty === -1) continue;
+        if (colStore !== -1) hasStoreColumn = true;
+        validSheetCount++;
+
+        for (let r = headerIdx + 1; r < rows.length; r++) {
+          const row = rows[r];
+          const rawName = String(row[colName] || '').trim();
+          const rawCode = colCode !== -1 ? String(row[colCode] || '').trim() : '';
+          const rawDate = colDate !== -1 ? formatShortDate(String(row[colDate] || '').trim()) : null;
+          const rawUom = colUom !== -1 ? String(row[colUom] || '').trim() : '';
+          const rawStore = colStore !== -1 ? String(row[colStore] || '').trim() : '';
+          const qtyVal = parseLocalizedNumber(row[colQty]);
+
+          if (!rawName || !Number.isFinite(qtyVal) || qtyVal <= 0) continue;
+          if (/^(grand\s*)?total|sub\s*total|nama\s*barang|product\s*name/i.test(rawName)) continue;
+
+          const sig = extractProductSignature(rawName, rawCode);
+          const groupKey = `${rawStore || ''}__${sig.key || (rawCode ? `${rawCode}__${rawName}` : rawName)}`;
+
+          if (!map.has(groupKey)) {
+            map.set(groupKey, { code: rawCode, name: rawName, qty: 0, details: [], storeName: rawStore });
+          }
+          const entry = map.get(groupKey);
+          if (!entry.code && rawCode) entry.code = rawCode;
+          entry.qty = Number((entry.qty + qtyVal).toFixed(4));
+          entry.details.push({ date: rawDate, qty: qtyVal, uom: rawUom });
+        }
+      }
+
+      if (map.size === 0) {
+        throw new Error('Tidak ada baris Nama Barang dan Qty/Jual/Kuant/Sale yang valid ditemukan pada file spreadsheet.');
+      }
+
+      const parsedItems = Array.from(map.values());
+      parsedItems.detectedStoreName = detectedStoreName;
+      parsedItems.hasStoreColumn = hasStoreColumn;
+      parsedItems.sheetCount = validSheetCount;
+      return parsedItems;
+    }
+
+    // Parsing Gambar Scan (.jpg/.png/.webp/dll.) dengan Tesseract.js OCR
+    async function parseImageFile(file, role) {
       if (!window.Tesseract) throw new Error('Mesin OCR belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.');
-      if (!sharedOcrWorkerPromise) {
-        sharedOcrWorkerPromise = Tesseract.createWorker('ind+eng');
-      }
-      return sharedOcrWorkerPromise;
-    }
+      setLoading(true, `OCR Gambar ${file.name}...`, 'Mengoptimalkan kontras dan membaca teks dokumen', 35);
 
-    // Peningkatan kontras grayscale pada canvas agar teks & angka pada foto/scan lebih tajam dibaca OCR
-    function enhanceCanvasForOcr(canvas) {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement('canvas');
+      const scale = bitmap.width < 1400 ? 1.8 : 1.0;
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      if (!ctx || canvas.width === 0 || canvas.height === 0) return;
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const d = imgData.data;
-      const contrast = 1.35;
-      for (let i = 0; i < d.length; i += 4) {
-        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        const boosted = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
-        d[i] = d[i + 1] = d[i + 2] = boosted;
-      }
-      ctx.putImageData(imgData, 0, 0);
-    }
-
-    async function runOcrOnCanvas(canvas) {
-      const worker = await getOcrWorker();
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       enhanceCanvasForOcr(canvas);
-      const result = await worker.recognize(canvas);
-      return result?.data?.text || '';
-    }
 
-    // Parsing Gambar (JPG, JPEG, PNG, WEBP, BMP, GIF, TIFF) menggunakan OCR beresolusi tinggi
-    async function parseImageFile(file, role = 'sales', batchLabel = '', basePct = 0, spanPct = 100) {
-      setLoading(true, `${batchLabel}Menyiapkan gambar OCR...`, `Memproses ${file.name}`, basePct + spanPct * 0.15);
-      const imgUrl = URL.createObjectURL(file);
+      const worker = await Tesseract.createWorker('ind+eng');
       try {
-        const img = await new Promise((resolve, reject) => {
-          const el = new Image();
-          el.onload = () => resolve(el);
-          el.onerror = () => reject(new Error(`Format gambar "${file.name}" tidak dapat dibuka oleh browser. Untuk TIFF/HEIC, silakan konversi ke JPG/PNG/PDF.`));
-          el.src = imgUrl;
-        });
-
-        const maxDim = 2400;
-        const targetMinWidth = 1400;
-        let scale = 1;
-        if (img.naturalWidth < targetMinWidth) scale = Math.min(2.5, targetMinWidth / Math.max(1, img.naturalWidth));
-        if (img.naturalWidth * scale > maxDim || img.naturalHeight * scale > maxDim) {
-          scale = Math.min(maxDim / Math.max(1, img.naturalWidth), maxDim / Math.max(1, img.naturalHeight));
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-        setLoading(true, `${batchLabel}Menjalankan OCR gambar...`, `Membaca teks & Qty dari ${file.name}`, basePct + spanPct * 0.45);
-        const ocrText = await runOcrOnCanvas(canvas);
-        const lines = ocrText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-        const structuredLines = lines.map(text => ({ text, tokens: [], page: 1 }));
-
-        const items = extractNameAndQtyFromPdf(structuredLines, role);
+        const result = await worker.recognize(canvas);
+        const ocrText = result?.data?.text || '';
+        const lines = ocrText.split('\n').map(l => l.trim()).filter(Boolean).map(text => ({ text, tokens: [], page: 1 }));
+        const items = extractNameAndQtyFromLines(lines, role);
         if (items.length === 0) {
-          console.warn(`Baris OCR gambar (${file.name}):`, lines);
-          throw new Error(`Tidak menemukan pasangan Nama Barang dan Qty pada gambar "${file.name}". Pastikan foto tajam, terang, dan tidak terpotong.`);
+          throw new Error(`Tidak menemukan pasangan Nama Barang dan Qty pada gambar ${file.name}. Pastikan foto terang, tajam, dan tidak miring.`);
         }
-
         items.detectedStoreName = detectStoreNameFromContent(ocrText);
-        items.pageCount = 1;
         items.ocrPageCount = 1;
         return items;
       } finally {
-        URL.revokeObjectURL(imgUrl);
+        await worker.terminate();
       }
     }
 
-    // Parsing Dokumen Word (.docx) menggunakan Mammoth.js
-    async function parseDocxFile(file, role = 'sales') {
-      if (!window.mammoth) throw new Error('Mesin pembaca Word (.docx) belum termuat. Periksa koneksi internet.');
+    // Parsing Word (.docx) via Mammoth.js
+    async function parseDocxFile(file, role) {
+      if (!window.mammoth) throw new Error('Pembaca Word (.docx) belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.');
+      setLoading(true, `Membaca ${file.name}...`, 'Mengekstrak teks dan tabel dari dokumen Word', 40);
       const buffer = await file.arrayBuffer();
       const result = await mammoth.extractRawText({ arrayBuffer: buffer });
-      const text = result?.value || '';
-      const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-      const structuredLines = lines.map(line => ({ text: line, tokens: [], page: 1 }));
-      const items = extractNameAndQtyFromPdf(structuredLines, role);
+      const rawText = result?.value || '';
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(text => ({ text, tokens: [], page: 1 }));
+      const items = extractNameAndQtyFromLines(lines, role);
       if (items.length === 0) {
-        throw new Error(`Tidak menemukan pasangan Nama Barang dan Qty pada dokumen Word "${file.name}".`);
-      }
-      items.detectedStoreName = detectStoreNameFromContent(text);
-      items.pageCount = 1;
-      return items;
-    }
-
-    // Parsing File Teks (.txt / .log) & JSON (.json)
-    async function parseTextOrJsonFile(file, role = 'sales') {
-      const ext = file.name.split('.').pop().toLowerCase();
-      const rawText = await file.text();
-      if (ext === 'json') {
-        let parsed;
-        try {
-          parsed = JSON.parse(rawText);
-        } catch (_) {
-          throw new Error(`Format JSON pada "${file.name}" tidak valid.`);
-        }
-        const rows = Array.isArray(parsed) ? parsed : (parsed.items || parsed.data || parsed.rows || []);
-        if (!Array.isArray(rows) || rows.length === 0) {
-          throw new Error(`Tidak menemukan daftar item di dalam JSON "${file.name}".`);
-        }
-        const map = new Map();
-        for (const obj of rows) {
-          if (!obj || typeof obj !== 'object') continue;
-          const rawName = String(obj.name || obj.nama || obj.nama_barang || obj.product_name || obj['Nama Barang'] || obj.description || '').trim();
-          const rawCode = String(obj.code || obj.kode || obj.sku || obj.product_code || obj['Kode'] || '').trim();
-          const rawStore = String(obj.storeName || obj.toko || obj.site_name || obj['Nama Toko'] || '').trim();
-          const qtyVal = parseLocalizedNumber(obj.qty ?? obj.jumlah ?? obj.kuant ?? obj.jual ?? obj.quantity ?? obj.Qty ?? 0);
-          if (!rawName || isNaN(qtyVal) || qtyVal <= 0) continue;
-          const sig = extractProductSignature(rawName, rawCode);
-          const groupKey = `${rawStore}__${sig.key || rawName}`;
-          if (!map.has(groupKey)) map.set(groupKey, { code: rawCode, name: rawName, qty: 0, details: [], storeName: rawStore });
-          map.get(groupKey).qty = Number((map.get(groupKey).qty + qtyVal).toFixed(4));
-        }
-        if (map.size === 0) throw new Error(`Tidak menemukan item Nama Barang & Qty yang valid pada JSON "${file.name}".`);
-        const items = Array.from(map.values());
-        items.pageCount = 1;
-        return items;
-      }
-
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const structuredLines = lines.map(text => ({ text, tokens: [], page: 1 }));
-      const items = extractNameAndQtyFromPdf(structuredLines, role);
-      if (items.length === 0) {
-        throw new Error(`Tidak menemukan pasangan Nama Barang dan Qty pada berkas teks "${file.name}".`);
+        throw new Error(`Tidak menemukan pasangan Nama Barang dan Qty pada dokumen Word ${file.name}.`);
       }
       items.detectedStoreName = detectStoreNameFromContent(rawText);
-      items.pageCount = 1;
       return items;
     }
 
-    // Parsing PDF multi-halaman (mendukung 10+ halaman teks, scan, maupun campuran) dengan worker OCR reusable & isolasi error per halaman
-    async function parsePdfFile(file, role = 'sales', batchLabel = '', basePct = 0, spanPct = 100) {
+    // Parsing Teks (.txt / .log) & JSON (.json)
+    async function parseTextOrJsonFile(file, role) {
+      const text = await file.text();
+      const ext = file.name.split('.').pop().toLowerCase();
+
+      if (ext === 'json') {
+        const parsed = JSON.parse(text);
+        const arr = Array.isArray(parsed) ? parsed : (parsed.items || parsed.data || parsed.rows || []);
+        if (Array.isArray(arr) && arr.length > 0 && typeof arr[0] === 'object') {
+          const map = new Map();
+          for (const row of arr) {
+            const rawName = String(row.name || row.nama || row.product_name || row['Nama Barang'] || row.description || '').trim();
+            const rawCode = String(row.code || row.kode || row.sku || row['Kode'] || '').trim();
+            const qtyVal = parseLocalizedNumber(row.qty ?? row.jual ?? row.kuant ?? row.quantity ?? row['Qty']);
+            if (!rawName || !Number.isFinite(qtyVal) || qtyVal <= 0) continue;
+            const sig = extractProductSignature(rawName, rawCode);
+            const key = sig.key || rawName;
+            if (!map.has(key)) map.set(key, { code: rawCode, name: rawName, qty: 0, details: [], storeName: String(row.store || row.toko || '').trim() });
+            map.get(key).qty = Number((map.get(key).qty + qtyVal).toFixed(4));
+          }
+          if (map.size > 0) {
+            const res = Array.from(map.values());
+            res.detectedStoreName = '';
+            return res;
+          }
+        }
+      }
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(t => ({ text: t, tokens: [], page: 1 }));
+      const items = extractNameAndQtyFromLines(lines, role);
+      if (items.length === 0) throw new Error(`Tidak menemukan data Nama Barang dan Qty pada file ${file.name}.`);
+      items.detectedStoreName = detectStoreNameFromContent(text);
+      return items;
+    }
+
+    // Parsing PDF multi-halaman dengan reusable OCR worker & isolasi error per halaman
+    async function parsePdfFile(file, role = 'sales') {
       if (!window.pdfjsLib) throw new Error('Mesin pembaca PDF belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.');
       const buffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
-      const structuredLines = [];
+      const pagesLines = [];
       let totalExtractedChars = 0;
       let ocrPageCount = 0;
-      const failedPages = [];
+      let failedPages = 0;
+      let ocrWorker = null;
+
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      if (!ctx) throw new Error('Browser tidak dapat menyiapkan area pembacaan PDF.');
 
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const pagePct = Math.round(basePct + ((p - 1) / Math.max(1, pdf.numPages)) * spanPct);
-        setLoading(true, `${batchLabel}Halaman ${p} dari ${pdf.numPages}...`, `Memproses ${file.name} · ${pagePct}%`, pagePct);
+      try {
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const pct = Math.round(((p - 1) / pdf.numPages) * 100);
+          setLoading(true, `Membaca halaman ${p} dari ${pdf.numPages}...`, `${file.name} · ${pct}%`, Math.max(8, pct));
+          try {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            const pageLines = [];
+            let pageChars = 0;
+            const rowsByY = [];
 
-        try {
-          const page = await pdf.getPage(p);
-          const content = await page.getTextContent();
-          const pageLines = [];
-          let pageChars = 0;
-          const rowsByY = [];
-
-          for (const item of content.items) {
-            const cleanStr = (item.str || '').trim();
-            if (!cleanStr) continue;
-            pageChars += cleanStr.length;
-            const x = item.transform[4];
-            const y = item.transform[5];
-            let rowObj = rowsByY.find(r => Math.abs(r.y - y) <= 6);
-            if (!rowObj) {
-              rowObj = { y, tokens: [], page: p };
-              rowsByY.push(rowObj);
+            for (const item of content.items) {
+              const cleanStr = (item.str || '').trim();
+              if (!cleanStr) continue;
+              pageChars += cleanStr.length;
+              const x = item.transform[4];
+              const y = item.transform[5];
+              let rowObj = rowsByY.find(r => Math.abs(r.y - y) <= 6);
+              if (!rowObj) {
+                rowObj = { y, tokens: [], page: p };
+                rowsByY.push(rowObj);
+              }
+              rowObj.tokens.push({ x, str: cleanStr });
             }
-            rowObj.tokens.push({ x, str: cleanStr });
-          }
 
-          rowsByY.sort((a, b) => b.y - a.y);
-          for (const r of rowsByY) {
-            r.tokens.sort((a, b) => a.x - b.x);
-            pageLines.push({ text: r.tokens.map(t => t.str).join(' '), tokens: r.tokens, page: p });
-          }
-          totalExtractedChars += pageChars;
-
-          if ((pageChars < 25 || pageLines.length < 2) && window.Tesseract) {
-            setLoading(true, `${batchLabel}OCR hlm ${p}/${pdf.numPages}...`, `Halaman scan terdeteksi · ${file.name}`, pagePct + 2);
-            const rawVp = page.getViewport({ scale: 1.0 });
-            const safeScale = Math.min(2.2, 2200 / Math.max(1, Math.max(rawVp.width, rawVp.height)));
-            const viewport = page.getViewport({ scale: safeScale });
-            canvas.width = Math.max(1, Math.ceil(viewport.width));
-            canvas.height = Math.max(1, Math.ceil(viewport.height));
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            await page.render({ canvasContext: ctx, viewport }).promise;
-            const ocrText = await runOcrOnCanvas(canvas);
-            const ocrLines = ocrText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-            for (const lineText of ocrLines) {
-              pageLines.push({ text: lineText, tokens: [], page: p });
+            rowsByY.sort((a, b) => b.y - a.y);
+            for (const r of rowsByY) {
+              r.tokens.sort((a, b) => a.x - b.x);
+              pageLines.push({ text: r.tokens.map(t => t.str).join(' '), tokens: r.tokens, page: p });
             }
-            if (ocrLines.length) ocrPageCount++;
+            totalExtractedChars += pageChars;
+
+            if ((pageChars < 25 || pageLines.length < 2) && window.Tesseract && ctx) {
+              setLoading(true, `OCR halaman ${p} dari ${pdf.numPages}...`, `Halaman scan terdeteksi · ${file.name}`, Math.max(10, pct));
+              if (!ocrWorker) {
+                ocrWorker = await Tesseract.createWorker('ind+eng');
+              }
+              const viewport = page.getViewport({ scale: 2.0 });
+              canvas.width = Math.ceil(viewport.width);
+              canvas.height = Math.ceil(viewport.height);
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              enhanceCanvasForOcr(canvas);
+              const result = await ocrWorker.recognize(canvas);
+              const ocrText = result?.data?.text || '';
+              const ocrLines = ocrText.split('\n').map(line => line.trim()).filter(Boolean);
+              for (const lineText of ocrLines) {
+                pageLines.push({ text: lineText, tokens: [], page: p });
+              }
+              if (ocrLines.length) ocrPageCount++;
+            }
+
+            pagesLines.push(pageLines);
+          } catch (pageErr) {
+            failedPages++;
+            console.warn(`Gagal membaca halaman ${p} pada ${file.name}:`, pageErr);
           }
 
-          structuredLines.push(...pageLines);
-        } catch (pageErr) {
-          console.warn(`Gagal membaca halaman ${p} dari ${file.name}:`, pageErr);
-          failedPages.push(p);
+          if (p % 2 === 0) await new Promise(resolve => setTimeout(resolve, 0));
         }
-
-        if (p % 2 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+      } finally {
+        if (ocrWorker) {
+          try { await ocrWorker.terminate(); } catch (_) {}
+        }
       }
 
       if (!totalExtractedChars && !ocrPageCount) {
-        throw new Error('PDF tidak memiliki teks yang dapat dibaca. Pastikan file tidak rusak atau terlindungi kata sandi.');
+        throw new Error('PDF tidak memiliki teks yang dapat dibaca. Pastikan file tidak rusak atau terkunci kata sandi.');
       }
 
-      const items = extractNameAndQtyFromPdf(structuredLines, role);
+      const structuredLines = pagesLines.flat();
+      const items = extractNameAndQtyFromLines(structuredLines, role);
       if (items.length === 0) {
-        console.warn('Baris PDF yang terbaca:', structuredLines.map(line => line.text));
-        throw new Error(`Tidak menemukan pasangan Nama Barang dan Qty/Jual/Kuant pada ${pdf.numPages} halaman PDF. Periksa format laporan atau kualitas scan.`);
+        throw new Error(`Tidak menemukan pasangan Nama Barang dan Qty pada ${pdf.numPages} halaman PDF. Periksa format laporan atau kualitas scan.`);
       }
 
-      items.detectedStoreName = detectStoreNameFromContent(structuredLines.map(line => line.text).join('\n'));
+      items.detectedStoreName = detectStoreNameFromContent(structuredLines.slice(0, 60).map(l => l.text).join('\n'));
       items.pageCount = pdf.numPages;
       items.ocrPageCount = ocrPageCount;
       items.failedPages = failedPages;
-      items.extractedChars = totalExtractedChars;
       return items;
     }
 
-    // Ekstraksi Cerdas PDF: Mendeteksi koordinat header per halaman, mendukung Qty/Jual/Kuant/Sale & rekonstruksi SO SOK
-    function extractNameAndQtyFromPdf(structuredLines, role) {
+    // Ekstraksi Cerdas per halaman (mendeteksi ulang header kolom setiap halaman berubah)
+    function extractNameAndQtyFromLines(structuredLines, role) {
       const map = new Map();
+      const headersByPage = new Map();
 
-      let nameColX = null;
-      let qtyColX = null;
-      let codeColX = null;
+      let currentHeader = { nameColX: null, qtyColX: null, codeColX: null };
+      for (const row of structuredLines) {
+        if (!row.tokens || row.tokens.length < 2) continue;
+        let foundName = null, foundQty = null, foundCode = null;
+        for (const t of row.tokens) {
+          const low = t.str.toLowerCase();
+          if (/(?:nama\s*barang|product\s*name|description|deskripsi|item\s*name|uraian|item\s*description)/i.test(low)) {
+            foundName = t.x;
+          } else if (/^(?:qty|jual|kuant\.?|kuantitas|jumlah|quantity|sale|sales|vol)$/i.test(low)) {
+            foundQty = t.x;
+          } else if (/^(?:kode|code|item|sku|barcode|no\.?\s*item)$/i.test(low)) {
+            foundCode = t.x;
+          }
+        }
+        if (foundName !== null && foundQty !== null) {
+          currentHeader = { nameColX: foundName, qtyColX: foundQty, codeColX: foundCode };
+          headersByPage.set(row.page || 1, currentHeader);
+        } else if (!headersByPage.has(row.page || 1) && currentHeader.nameColX !== null) {
+          headersByPage.set(row.page || 1, currentHeader);
+        }
+      }
 
-      const knownBrandPattern = /(B-BOND|BONDALL|AQUADEFEN|AQUATITE|BITUMEN|B-TON|DECK\s*(?:N|IN|AND|&)\s*WALL|DECKIN\s*WALL|NEGATIVE\s*WATERPRO|SHOWER\s*PRO|SHOWERPRO|SANITAIR\s*PRO|SANITAIRPRO|TILE\s*(?:&\s*)?GROUT|TILE\s*CLEANER|BONDCRETE|B-SEAL|FULLER|MAXSEAL|HYDROCRETE|SILASEC|RANEX|BEAT\s*MOLD|BEATMOLD|B-STONE|BONDJIN)/i;
+      const knownBrandPattern = /(B-BOND|BONDALL|AQUADEFEN|AQUATITE|BITUMEN|B-TON|DECK\s*(?:N|IN|AND)\s*WALL|DECKIN\s*WALL|NEGATIVE\s*WATERPRO|SHOWER\s*PRO|SHOWERPRO|SANITAIR\s*PRO|SANITAIRPRO|TILE\s*(?:&\s*)?GROUT|TILE\s*CLEANER|BONDCRETE|B-SEAL|FULLER|MAXSEAL|HYDROCRETE|SILASEC|RANEX|BEAT\s*MOLD|BEATMOLD|B-STONE|BONDJIN)/i;
       const ignoreHeaderFooterPattern = /^(?:Total|Grand\s*Total|Sub\s*Total|Total\s*Order|Total\s*Penjualan|Total\s*Qty|Item\s+Item|Nama\s+Barang|No\.?\s+Kode|Halaman|Page|Customer|Pelanggan|Alamat|NPWP|Keterangan|Catatan|Terbilang|Disetujui|Hormat\s*Kami|Salesman|Gudang|Faktur|Invoice|Surat\s*Jalan|Sales\s*Order|Say:|Description:|Prepared\s*By|Approved\s*By)\b/i;
 
       function isAddressOrDocMetadata(text) {
@@ -1364,30 +1593,11 @@
       };
 
       for (const row of structuredLines) {
-        // Perbarui koordinat kolom jika baris ini adalah baris header tabel
-        if (row.tokens && row.tokens.length >= 2) {
-          let foundName = null, foundQty = null, foundCode = null;
-          for (const t of row.tokens) {
-            const low = t.str.toLowerCase();
-            if (/(?:nama\s*barang|product\s*name|description|deskripsi|item\s*name|uraian|item\s*description)/i.test(low)) {
-              foundName = t.x;
-            } else if (/^(?:qty|jual|kuant\.?|kuantitas|jumlah|quantity|sale|sales|vol)$/i.test(low)) {
-              foundQty = t.x;
-            } else if (/^(?:kode|code|item|sku|barcode|no\.?\s*item)$/i.test(low)) {
-              foundCode = t.x;
-            }
-          }
-          if (foundName !== null && foundQty !== null) {
-            nameColX = foundName;
-            qtyColX = foundQty;
-            codeColX = foundCode;
-            continue;
-          }
-        }
-
         const line = row.text.replace(/\s+/g, ' ').trim();
         if (!line || line.length < 3) continue;
         if (ignoreHeaderFooterPattern.test(line) || isAddressOrDocMetadata(line)) continue;
+
+        const hdr = headersByPage.get(row.page || 1) || currentHeader;
 
         // KHUSUS SALES ORDER (SOK) BONDALL
         if (role === 'so') {
@@ -1410,33 +1620,27 @@
           }
         }
 
-        // METODE A: Ekstraksi Berbasis Koordinat Kolom Header
-        if (nameColX !== null && qtyColX !== null && row.tokens && row.tokens.length >= 2) {
+        // METODE A: Berbasis koordinat kolom header per halaman
+        if (hdr.nameColX !== null && hdr.qtyColX !== null && row.tokens && row.tokens.length >= 2) {
           let qtyToken = null;
-          let minQtyDist = 55;
+          let minQtyDist = 58;
           for (const t of row.tokens) {
-            const dist = Math.abs(t.x - qtyColX);
-            const cleanNum = t.str.replace(/\s+/g, '');
-            if (dist <= minQtyDist && /^\d+(?:[.,]\d+)?$/.test(cleanNum)) {
-              const val = parseLocalizedNumber(cleanNum);
-              if (!isNaN(val) && val > 0 && val < 100000) {
-                minQtyDist = dist;
-                qtyToken = { ...t, val };
-              }
+            const dist = Math.abs(t.x - hdr.qtyColX);
+            const val = parseLocalizedNumber(t.str);
+            if (dist <= minQtyDist && Number.isFinite(val) && val > 0 && val < 100000 && /^[\d.,]+$/.test(t.str.trim())) {
+              minQtyDist = dist;
+              qtyToken = { ...t, val };
             }
           }
 
           if (qtyToken) {
-            const minX = codeColX !== null && codeColX < nameColX ? (codeColX + nameColX) / 2 : nameColX - 35;
+            const minX = hdr.codeColX !== null && hdr.codeColX < hdr.nameColX ? (hdr.codeColX + hdr.nameColX) / 2 : hdr.nameColX - 35;
             const maxX = qtyToken.x - 8;
-
-            const nameTokens = row.tokens.filter(t => t.x >= minX && t.x < maxX);
-            const rawProductName = nameTokens.map(t => t.str).join(' ').replace(/\s+/g, ' ').trim();
+            const rawProductName = row.tokens.filter(t => t.x >= minX && t.x < maxX).map(t => t.str).join(' ').replace(/\s+/g, ' ').trim();
 
             let rawCode = '';
-            if (codeColX !== null) {
-              const codeTokens = row.tokens.filter(t => Math.abs(t.x - codeColX) <= 35 && t.x < minX);
-              rawCode = codeTokens.map(t => t.str).join('').trim();
+            if (hdr.codeColX !== null) {
+              rawCode = row.tokens.filter(t => Math.abs(t.x - hdr.codeColX) <= 35 && t.x < minX).map(t => t.str).join('').trim();
             }
 
             if (
@@ -1451,9 +1655,9 @@
           }
         }
 
-        // METODE B: Ekstraksi Berbasis Merek / Kemasan Produk
+        // METODE B: Berbasis Merek / Kemasan Produk
         if (knownBrandPattern.test(line)) {
-          const nameMatches = [...line.matchAll(/((?:B-BOND|BONDALL|AQUADEFEN|AQUATITE|BITUMEN|B-TON|DECK\s*(?:N|IN|AND|&)\s*WALL|DECKIN\s*WALL|NEGATIVE\s*WATERPRO|SHOWER\s*PRO|SHOWERPRO|SANITAIR\s*PRO|SANITAIRPRO|TILE\s*(?:&\s*)?GROUT|TILE\s*CLEANER|BONDCRETE|B-SEAL|FULLER|MAXSEAL|HYDROCRETE|SILASEC|RANEX|BEAT\s*MOLD|BEATMOLD|B-STONE|BONDJIN)[A-Z0-9\s&().,/-]*?)(?=\s+(?:\d{1,3}(?:,\d{3})+|\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?\s+(?:\d{1,3}[.,]\d{3}|0\b)))/gi)];
+          const nameMatches = [...line.matchAll(/((?:B-BOND|BONDALL|AQUADEFEN|AQUATITE|BITUMEN|B-TON|DECK\s*(?:N|IN|AND)\s*WALL|DECKIN\s*WALL|NEGATIVE\s*WATERPRO|SHOWER\s*PRO|SHOWERPRO|SANITAIR\s*PRO|SANITAIRPRO|TILE\s*(?:&\s*)?GROUT|TILE\s*CLEANER|BONDCRETE|B-SEAL|FULLER|MAXSEAL|HYDROCRETE|SILASEC|RANEX|BEAT\s*MOLD|BEATMOLD|B-STONE|BONDJIN)[A-Z0-9\s&().,/-]*?)(?=\s+(?:\d{1,3}(?:,\d{3})+|\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?\s+(?:\d{1,3}[.,]\d{3}|0\b)))/gi)];
 
           if (nameMatches.length > 0) {
             const bestMatch = nameMatches[nameMatches.length - 1];
@@ -1466,10 +1670,9 @@
             const qtyStr = qtyFirstMatch ? qtyFirstMatch[1] : (priceFirstMatch ? priceFirstMatch[1] : null);
             if (qtyStr && !isAddressOrDocMetadata(cleanName)) {
               const qty = parseLocalizedNumber(qtyStr);
-              if (!isNaN(qty) && qty > 0 && qty < 100000) {
+              if (Number.isFinite(qty) && qty > 0 && qty < 100000) {
                 const codeMatch = line.slice(0, bestMatch.index).match(/\b([A-Z0-9-]{4,14})\s*$/);
-                const code = codeMatch ? codeMatch[1] : '';
-                addGroupedItem(code, cleanName, qty);
+                addGroupedItem(codeMatch ? codeMatch[1] : '', cleanName, qty);
                 continue;
               }
             }
@@ -1481,9 +1684,7 @@
         if (genericMatch) {
           const name = (genericMatch[1] || '').trim();
           const qty = parseLocalizedNumber(genericMatch[2]);
-
-          const isProductText = name.length >= 4 && /[A-Za-z]{3,}/.test(name) && !isAddressOrDocMetadata(name);
-          if (isProductText && !isNaN(qty) && qty > 0 && qty < 50000) {
+          if (name.length >= 4 && /[A-Za-z]{3,}/.test(name) && !isAddressOrDocMetadata(name) && Number.isFinite(qty) && qty > 0 && qty < 50000) {
             addGroupedItem('', name, qty);
           }
         }
@@ -1492,7 +1693,96 @@
       return Array.from(map.values());
     }
 
-    // Proses Pencocokan Utama dengan Penyejajaran Global Optimal (Hungarian Algorithm)
+    function mergeRoleFiles(role) {
+      const files = role === 'sales' ? appState.salesFiles : appState.soFiles;
+      const map = new Map();
+
+      for (const f of files) {
+        for (const item of f.items) {
+          const sig = extractProductSignature(item.name, item.code);
+          const storeName = item.storeName || '';
+          const groupKey = `${storeName}__${sig.key || (item.code ? `${item.code}__${item.name}` : item.name)}`;
+          if (!map.has(groupKey)) {
+            map.set(groupKey, { code: item.code || '', name: item.name, qty: 0, details: [], storeName });
+          }
+          const entry = map.get(groupKey);
+          if (!entry.code && item.code) entry.code = item.code;
+          entry.qty = Number((entry.qty + item.qty).toFixed(4));
+        }
+      }
+
+      const merged = Array.from(map.values());
+      const names = files.map(f => f.name).join(', ');
+      const totalQty = Number(merged.reduce((a, b) => a + b.qty, 0).toFixed(4));
+
+      if (role === 'sales') {
+        appState.salesItems = merged;
+        appState.salesFileName = names;
+        appState.salesStoreName = files.find(f => f.storeName)?.storeName || '';
+        document.getElementById('salesFileName').textContent = files.length === 0
+          ? 'Klik atau seret file Laporan Penjualan'
+          : (files.length === 1 ? files[0].name : `${files.length} file dimuat`);
+        document.getElementById('salesFileBadge').textContent = files.length === 0
+          ? 'Belum ada file'
+          : `${merged.length} jenis (${totalQty.toLocaleString('id-ID')} Qty)`;
+        document.getElementById('salesFileBadge').className = files.length ? 'text-xs font-bold text-bondall-red' : 'text-xs font-medium text-slate-400';
+        document.getElementById('salesCard').classList.toggle('border-bondall-red/50', files.length > 0);
+        document.getElementById('salesCard').classList.toggle('ring-1', files.length > 0);
+        document.getElementById('salesCard').classList.toggle('ring-rose-100', files.length > 0);
+        renderFileList('sales');
+      } else {
+        appState.soItems = merged;
+        appState.soFileName = names;
+        appState.soStoreName = files.find(f => f.storeName)?.storeName || '';
+        document.getElementById('soFileName').textContent = files.length === 0
+          ? 'Klik atau seret file Sales Order (SO)'
+          : (files.length === 1 ? files[0].name : `${files.length} file dimuat`);
+        document.getElementById('soFileBadge').textContent = files.length === 0
+          ? 'Belum ada file'
+          : `${merged.length} jenis (${totalQty.toLocaleString('id-ID')} Qty)`;
+        document.getElementById('soFileBadge').className = files.length ? 'text-xs font-bold text-bondall-navy' : 'text-xs font-medium text-slate-400';
+        document.getElementById('soCard').classList.toggle('border-bondall-gold', files.length > 0);
+        document.getElementById('soCard').classList.toggle('ring-1', files.length > 0);
+        document.getElementById('soCard').classList.toggle('ring-amber-100', files.length > 0);
+        renderFileList('so');
+      }
+    }
+
+    function renderFileList(role) {
+      const files = role === 'sales' ? appState.salesFiles : appState.soFiles;
+      const container = document.getElementById(role === 'sales' ? 'salesFileList' : 'soFileList');
+      if (!files.length) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      container.classList.remove('hidden');
+      const tone = role === 'sales' ? 'bg-rose-50/70 border-rose-200 text-bondall-redDark' : 'bg-slate-100 border-bondall-gold/45 text-bondall-navy';
+      container.innerHTML = files.map(f => `
+        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border text-xs ${tone}">
+          <div class="truncate">
+            <span class="font-semibold">${escapeHtml(f.name)}</span>
+            <span class="opacity-75 ml-1.5">${escapeHtml(f.meta)}</span>
+          </div>
+          <button type="button" onclick="removeUploadedFile('${role}', '${f.id}')" class="p-1 rounded hover:bg-white/70 text-slate-500 hover:text-rose-600 transition cursor-pointer shrink-0" title="Hapus file">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function removeUploadedFile(role, fileId) {
+      if (role === 'sales') {
+        appState.salesFiles = appState.salesFiles.filter(f => f.id !== fileId);
+      } else {
+        appState.soFiles = appState.soFiles.filter(f => f.id !== fileId);
+      }
+      mergeRoleFiles(role);
+      runReconciliation();
+      showToast('File dihapus dari daftar rekonsiliasi.', 'info');
+    }
+
     function runReconciliation() {
       const sourceSalesItems = appState.storeFilter !== 'all' && appState.salesItems.some(x => x.storeName)
         ? appState.salesItems.filter(x => x.storeName === appState.storeFilter) : appState.salesItems;
@@ -1514,14 +1804,12 @@
 
       const pairedBySalesIdx = new Map();
 
-      // Langkah 1: Pencocokan Kode Eksak (Barcode / Kode Toko <-> Kode SO)
+      // Langkah 1: Pencocokan Kode Eksak
       for (const sItem of salesList) {
         if (sItem.matched) continue;
-        const cleanSalesCode = String(sItem.code || '').trim().toUpperCase();
-        const mappedSoCode = EXACT_CODE_MAP[cleanSalesCode] || EXACT_CODE_MAP[normalizeCodeKey(cleanSalesCode)];
+        const mappedSoCode = EXACT_CODE_MAP[sItem.code];
         if (mappedSoCode) {
-          const targetNorm = normalizeCodeKey(mappedSoCode);
-          const target = soList.find(so => !so.matched && normalizeCodeKey(so.code) === targetNorm);
+          const target = soList.find(so => !so.matched && so.code.toUpperCase() === mappedSoCode.toUpperCase());
           if (target) {
             sItem.matched = true;
             target.matched = true;
@@ -1530,10 +1818,9 @@
         }
       }
 
-      // Langkah 2: Pencocokan Signature Produk Eksak
+      // Langkah 2: Signature Produk Eksak
       for (const sItem of salesList) {
-        if (sItem.matched) continue;
-        if (!sItem.sig.key) continue;
+        if (sItem.matched || !sItem.sig.key) continue;
         const target = soList.find(so => !so.matched && so.sig.key === sItem.sig.key);
         if (target) {
           sItem.matched = true;
@@ -1542,10 +1829,12 @@
         }
       }
 
-      // Langkah 3: Optimasi Global Hungarian Algorithm untuk Sisa Item
-      const unmatchedSales = salesList.filter(s => !s.matched);
-      const unmatchedSo = soList.filter(so => !so.matched);
-      const optimalPairs = solveOptimalAlignment(unmatchedSales, unmatchedSo, appState.sensitivity);
+      // Langkah 3: Optimasi Global Hungarian Algorithm
+      const optimalPairs = solveOptimalAlignment(
+        salesList.filter(s => !s.matched),
+        soList.filter(so => !so.matched),
+        appState.sensitivity
+      );
 
       for (const pair of optimalPairs) {
         pair.sItem.matched = true;
@@ -1579,8 +1868,8 @@
     }
 
     function buildResultRow(salesItem, soItem, itemNo, matchType = 'exact_sig', similarity = 1.0) {
-      const salesQty = salesItem ? Number(salesItem.qty) || 0 : 0;
-      const soQty = soItem ? Number(soItem.qty) || 0 : 0;
+      const salesQty = salesItem ? salesItem.qty : 0;
+      const soQty = soItem ? soItem.qty : 0;
       const diff = Number((salesQty - soQty).toFixed(4));
 
       const salesDisplay = salesItem ? salesItem.name : '-';
@@ -1613,8 +1902,7 @@
       } else if (diff !== 0) {
         status = 'warning';
         statusLabel = 'Selisih Qty';
-        const unitInfo = hasUnitNotationDiff ? ` • Satuan ${salesItem.sig.rawSize} vs ${soItem.sig.rawSize}` : '';
-        statusReason = `(Kemiripan ${simPct}% • Penjualan ${salesQty} vs SO ${soQty}${unitInfo})`;
+        statusReason = `(Kemiripan ${simPct}% · Penjualan ${salesQty} vs SO ${soQty})`;
         noteType = 'qty_diff';
       } else if (hasUnitNotationDiff) {
         status = 'match';
@@ -1624,7 +1912,7 @@
       } else if (matchType === 'partial_similarity') {
         status = 'warning';
         statusLabel = 'Perlu Cek Varian';
-        statusReason = `(Kemiripan ${simPct}% • Pastikan varian/kemasan sesuai)`;
+        statusReason = `(Kemiripan ${simPct}% · Pastikan varian/kemasan sesuai)`;
         noteType = 'similarity_check';
       } else {
         if (/BROWN/i.test(salesItem.name) && /COKELAT|COKLAT/i.test(soItem.name)) {
@@ -1642,6 +1930,8 @@
         itemNo,
         salesRaw: salesItem,
         soRaw: soItem,
+        salesCode: salesItem ? (salesItem.code || '') : '',
+        soCode: soItem ? (soItem.code || '') : '',
         salesName: salesDisplay,
         salesQty,
         soName: soDisplay,
@@ -1652,7 +1942,7 @@
         statusLabel,
         statusReason,
         noteType,
-        storeName: (salesItem && salesItem.storeName) || (soItem && soItem.storeName) || (appState.storeFilter !== 'all' ? appState.storeFilter : '') || appState.salesStoreName || appState.soStoreName || getFilenameStoreName(appState.salesFileName || appState.soFileName || 'Toko Tidak Diketahui')
+        storeName: (salesItem && salesItem.storeName) || (soItem && soItem.storeName) || (appState.storeFilter !== 'all' ? appState.storeFilter : '') || appState.salesStoreName || appState.soStoreName || getFilenameStoreName(appState.salesFileName || appState.soFileName || 'Toko')
       };
     }
 
@@ -1662,17 +1952,17 @@
         r.itemNo = idx + 1;
         r.diff = Number((r.salesQty - r.soQty).toFixed(4));
 
-        if (r.noteType === 'unit_diff' && r.salesRaw && r.soRaw && r.diff === 0) {
-          notes.push(`<strong>Catatan Satuan Penamaan (No. ${r.itemNo}):</strong> <em>${escapeHtml(r.salesName)}</em> (<strong>${escapeHtml(r.salesRaw.sig.rawSize)}</strong>) vs <em>${escapeHtml(r.soName)}</em> (<strong>${escapeHtml(r.soRaw.sig.rawSize)}</strong>) — Qty cocok (${formatNumberId(r.salesQty)}).`);
+        if (r.noteType === 'unit_diff' && r.salesRaw && r.soRaw) {
+          notes.push(`<strong>Catatan Satuan Penamaan (No. ${r.itemNo}):</strong> <em>${escapeHtml(r.salesName)}</em> (<strong>${escapeHtml(r.salesRaw.sig.rawSize)}</strong>) vs <em>${escapeHtml(r.soName)}</em> (<strong>${escapeHtml(r.soRaw.sig.rawSize)}</strong>) — Qty cocok (${r.salesQty}).`);
         } else if (r.status !== 'match') {
           if (r.noteType === 'similarity_check') {
-            notes.push(`<strong>Perbedaan Penamaan/Varian (No. ${r.itemNo}):</strong> <em>${escapeHtml(r.salesName)}</em> vs <em>${escapeHtml(r.soName)}</em> (Kemiripan ${r.similarity}%, Qty: <strong>${formatNumberId(r.salesQty)}</strong>) — mohon pastikan varian/kemasan sesuai.`);
+            notes.push(`<strong>Perbedaan Penamaan/Varian (No. ${r.itemNo}):</strong> <em>${escapeHtml(r.salesName)}</em> vs <em>${escapeHtml(r.soName)}</em> (Kemiripan ${r.similarity}%, Qty: <strong>${r.salesQty}</strong>) — mohon pastikan varian/kemasan sesuai.`);
           } else if (!r.salesRaw && r.salesQty === 0) {
-            notes.push(`<strong>Item Hanya di SO (No. ${r.itemNo}):</strong> <em>${escapeHtml(r.soName)}</em> sebanyak <strong>${formatNumberId(r.soQty)}</strong> tercatat di Sales Order, namun tidak ditemukan di Laporan Penjualan.`);
+            notes.push(`<strong>Item Hanya di SO (No. ${r.itemNo}):</strong> <em>${escapeHtml(r.soName)}</em> sebanyak <strong>${r.soQty}</strong> tercatat di Sales Order, namun tidak ditemukan di Laporan Penjualan.`);
           } else if (!r.soRaw && r.soQty === 0) {
-            notes.push(`<strong>Item Hanya di Penjualan (No. ${r.itemNo}):</strong> <em>${escapeHtml(r.salesName)}</em> sebanyak <strong>${formatNumberId(r.salesQty)}</strong> tercatat di Laporan Penjualan, namun tidak masuk di Sales Order.`);
+            notes.push(`<strong>Item Hanya di Penjualan (No. ${r.itemNo}):</strong> <em>${escapeHtml(r.salesName)}</em> sebanyak <strong>${r.salesQty}</strong> tercatat di Laporan Penjualan, namun tidak masuk di Sales Order.`);
           } else if (r.diff !== 0) {
-            notes.push(`<strong>Selisih Qty (No. ${r.itemNo}):</strong> <em>${escapeHtml(r.salesName)}</em> di Laporan Penjualan tercatat <strong>${formatNumberId(r.salesQty)}</strong>, sedangkan <em>${escapeHtml(r.soName)}</em> di Sales Order tercatat <strong>${formatNumberId(r.soQty)}</strong> (selisih <strong>${r.diff > 0 ? '+' + formatNumberId(r.diff) : formatNumberId(r.diff)}</strong>).`);
+            notes.push(`<strong>Selisih Qty (No. ${r.itemNo}):</strong> <em>${escapeHtml(r.salesName)}</em> di Laporan Penjualan tercatat <strong>${r.salesQty}</strong>, sedangkan <em>${escapeHtml(r.soName)}</em> di Sales Order tercatat <strong>${r.soQty}</strong> (selisih <strong>${r.diff > 0 ? '+' + r.diff : r.diff}</strong>).`);
           } else if (r.statusReason) {
             notes.push(`<strong>Catatan (No. ${r.itemNo}):</strong> <em>${escapeHtml(r.salesName)}</em> — ${escapeHtml(r.statusReason)}.`);
           }
@@ -1682,7 +1972,7 @@
     }
 
     function renderDashboard() {
-      const hasAnyData = appState.salesItems.length > 0 || appState.soItems.length > 0 || appState.results.length > 0;
+      const hasAnyData = appState.salesItems.length > 0 || appState.soItems.length > 0;
       document.getElementById('initialGuide').classList.toggle('hidden', hasAnyData);
       document.getElementById('summarySection').classList.toggle('hidden', !hasAnyData);
       document.getElementById('resultSection').classList.toggle('hidden', !hasAnyData);
@@ -1697,25 +1987,21 @@
       const totalSoQty = Number(appState.results.reduce((acc, r) => acc + r.soQty, 0).toFixed(4));
       const matchedCount = appState.results.filter(r => r.status === 'match').length;
       const warningCount = appState.results.filter(r => r.status !== 'match').length;
+      const diffOnlyCount = appState.results.filter(r => r.status !== 'match' && r.salesRaw && r.soRaw && r.diff !== 0).length;
+      const otherWarnCount = Math.max(0, warningCount - diffOnlyCount);
       const diffCount = appState.results.filter(r => r.diff !== 0).length;
-      const unpairedCount = appState.results.filter(r => !r.salesRaw || !r.soRaw).length;
-      const pairedWarningCount = Math.max(0, warningCount - unpairedCount);
 
       const matchPct = totalItems > 0 ? Math.round((matchedCount / totalItems) * 100) : 0;
-      const pairedWarnPct = totalItems > 0 ? Math.round((pairedWarningCount / totalItems) * 100) : 0;
-      const unpairedPct = Math.max(0, 100 - matchPct - pairedWarnPct);
+      const diffPct = totalItems > 0 ? Math.round((diffOnlyCount / totalItems) * 100) : 0;
+      const otherPct = totalItems > 0 ? Math.max(0, 100 - matchPct - diffPct) : 0;
 
       document.getElementById('matchRateBadge').textContent = `${matchPct}% Cocok`;
       document.getElementById('matchRateBadge').className = matchPct === 100
         ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
         : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
       document.getElementById('matchProgressBar').style.width = `${matchPct}%`;
-      document.getElementById('qtyDiffProgressBar').style.width = `${pairedWarnPct}%`;
-      document.getElementById('unpairedProgressBar').style.width = `${unpairedPct}%`;
-
-      document.getElementById('legendMatched').textContent = matchedCount;
-      document.getElementById('legendDiff').textContent = pairedWarningCount;
-      document.getElementById('legendUnpaired').textContent = unpairedCount;
+      document.getElementById('diffProgressBar').style.width = `${diffPct}%`;
+      document.getElementById('warningProgressBar').style.width = `${otherPct}%`;
 
       const now = new Date();
       document.getElementById('reconcileTimestamp').textContent = `Audit selesai pukul ${now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
@@ -1724,16 +2010,16 @@
       document.getElementById('printSummaryStatus').textContent = `${matchedCount}/${totalItems} Item Cocok (${matchPct}%)`;
 
       document.getElementById('statTotalItems').textContent = totalItems;
-      document.getElementById('statQtySales').textContent = formatNumberId(totalSalesQty);
-      document.getElementById('statQtySO').textContent = formatNumberId(totalSoQty);
+      document.getElementById('statQtySales').textContent = totalSalesQty.toLocaleString('id-ID');
+      document.getElementById('statQtySO').textContent = totalSoQty.toLocaleString('id-ID');
 
       const totalDiff = Number((totalSalesQty - totalSoQty).toFixed(4));
       const diffEl = document.getElementById('statQtyDiffLabel');
       if (totalDiff === 0 && totalSalesQty > 0 && totalSoQty > 0) {
         diffEl.textContent = 'Total Qty Cocok 100%';
-        diffEl.className = 'text-xs mt-1 font-bold text-emerald-600';
+        diffEl.className = 'text-xs mt-1 font-bold text-bondall-navy';
       } else {
-        diffEl.textContent = `Selisih Total: ${totalDiff > 0 ? '+' + formatNumberId(totalDiff) : formatNumberId(totalDiff)}`;
+        diffEl.textContent = `Selisih Total: ${totalDiff > 0 ? '+' + totalDiff : totalDiff}`;
         diffEl.className = 'text-xs mt-1 font-bold text-amber-600';
       }
 
@@ -1751,7 +2037,7 @@
       if (appState.auditNotes.length > 0) {
         notesList.innerHTML = appState.auditNotes.map(n => `<li>${n}</li>`).join('');
       } else {
-        notesList.innerHTML = `<li>Seluruh <strong>${totalItems} jenis barang</strong> dengan total kuantitas <strong>${formatNumberId(totalSalesQty)}</strong> antara Laporan Penjualan dan Sales Order telah terverifikasi sesuai tanpa selisih.</li>`;
+        notesList.innerHTML = `<li>Seluruh <strong>${totalItems} jenis barang</strong> dengan total kuantitas <strong>${totalSalesQty}</strong> antara Laporan Penjualan dan Sales Order telah terverifikasi sesuai tanpa selisih.</li>`;
       }
 
       renderTable();
@@ -1760,8 +2046,14 @@
     function renderTable() {
       const tbody = document.getElementById('comparisonTableBody');
       const tfoot = document.getElementById('comparisonTableFoot');
-      const query = appState.search.toLowerCase().trim();
-      const storeNames = [...new Set([...appState.salesItems.map(r => r.storeName), ...appState.results.map(r => r.storeName)].filter(Boolean))].sort();
+      const query = appState.search.toLowerCase();
+
+      const storeNames = [...new Set([
+        ...appState.salesItems.map(r => r.storeName),
+        ...appState.soItems.map(r => r.storeName),
+        ...appState.results.map(r => r.storeName)
+      ].filter(Boolean))].sort();
+
       const storeSelect = document.getElementById('storeFilter');
       if (storeSelect) {
         const currentStore = appState.storeFilter;
@@ -1776,9 +2068,7 @@
         if (appState.filter === 'warning' && row.status === 'match') return false;
         if (appState.filter === 'diff' && row.diff === 0) return false;
         if (query) {
-          const sCode = row.salesRaw?.code || '';
-          const soCode = row.soRaw?.code || '';
-          const hay = `${row.salesName} ${sCode} ${row.soName} ${soCode} ${row.statusLabel} ${row.statusReason}`.toLowerCase();
+          const hay = `${row.salesName} ${row.soName} ${row.salesCode} ${row.soCode} ${row.statusLabel} ${row.statusReason}`.toLowerCase();
           if (!hay.includes(query)) return false;
         }
         return true;
@@ -1798,31 +2088,28 @@
 
         let diffHtml = '<span class="text-slate-300 font-mono">0</span>';
         if (row.diff > 0) {
-          diffHtml = `<span class="inline-flex px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-rose-100 text-rose-800">+${formatNumberId(row.diff)}</span>`;
+          diffHtml = `<span class="inline-flex px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-rose-100 text-rose-800">+${row.diff}</span>`;
         } else if (row.diff < 0) {
-          diffHtml = `<span class="inline-flex px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-rose-100 text-rose-800">${formatNumberId(row.diff)}</span>`;
+          diffHtml = `<span class="inline-flex px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-rose-100 text-rose-800">${row.diff}</span>`;
         }
 
         const simBadge = row.similarity > 0
-          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${row.similarity >= 85 ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-100 text-amber-800'}">${row.similarity}%</span>`
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${row.similarity >= 85 ? 'bg-amber-50 text-bondall-navy' : 'bg-amber-100 text-amber-800'}">${row.similarity}%</span>`
           : '';
-
-        const sCodeHtml = row.salesRaw?.code ? `<div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeHtml(row.salesRaw.code)}</div>` : '';
-        const soCodeHtml = row.soRaw?.code ? `<div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeHtml(row.soRaw.code)}</div>` : '';
 
         return `
           <tr class="${rowBg} transition group">
             <td class="py-3.5 px-3 text-center ${isMatch ? 'text-slate-400' : 'text-rose-600 font-bold'} font-mono text-xs">${row.itemNo}</td>
             <td class="py-3.5 px-4">
               <div class="${textStyle}">${escapeHtml(row.salesName)}</div>
-              ${sCodeHtml}
+              ${row.salesCode ? `<div class="text-[10px] font-mono text-slate-400 mt-0.5">SKU: ${escapeHtml(row.salesCode)}</div>` : ''}
             </td>
-            <td class="py-3.5 px-3 text-center font-mono ${qtyStyle}">${formatNumberId(row.salesQty)}</td>
+            <td class="py-3.5 px-3 text-center font-mono ${qtyStyle}">${row.salesQty}</td>
             <td class="py-3.5 px-4">
               <div class="${textStyle}">${escapeHtml(row.soName)}</div>
-              ${soCodeHtml}
+              ${row.soCode ? `<div class="text-[10px] font-mono text-slate-400 mt-0.5">Kode: ${escapeHtml(row.soCode)}</div>` : ''}
             </td>
-            <td class="py-3.5 px-3 text-center font-mono ${qtyStyle}">${formatNumberId(row.soQty)}</td>
+            <td class="py-3.5 px-3 text-center font-mono ${qtyStyle}">${row.soQty}</td>
             <td class="py-3.5 px-3 text-center">${diffHtml}</td>
             <td class="py-3.5 px-4">
               <div class="flex flex-wrap items-center">
@@ -1835,7 +2122,7 @@
               ${row.statusReason ? `<div class="text-xs ${isMatch ? 'text-slate-600' : 'text-rose-700 font-semibold'} mt-1">${escapeHtml(row.statusReason)}</div>` : ''}
             </td>
             <td class="no-print py-3.5 px-3 text-center">
-              <button type="button" data-action="inspect" data-index="${row.itemNo - 1}" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition cursor-pointer" title="Inspeksi & Koreksi Item">
+              <button type="button" onclick="openInspectModal(${row.itemNo - 1})" class="p-2 text-slate-400 hover:text-bondall-red hover:bg-indigo-50 rounded-lg transition cursor-pointer" title="Inspeksi & Koreksi Item">
                 <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
             </td>
@@ -1848,33 +2135,24 @@
       const sumDiff = Number((sumSales - sumSo).toFixed(4));
       const grandStatus = sumDiff === 0
         ? '<span class="inline-flex items-center gap-1.5 text-emerald-700"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Total Qty Cocok</span>'
-        : `<span class="inline-flex items-center gap-1.5 text-amber-700"><i data-lucide="alert-triangle" class="w-4 h-4"></i> Selisih ${sumDiff > 0 ? '+' + formatNumberId(sumDiff) : formatNumberId(sumDiff)}</span>`;
+        : `<span class="inline-flex items-center gap-1.5 text-amber-700"><i data-lucide="alert-triangle" class="w-4 h-4"></i> Selisih ${sumDiff > 0 ? '+' + sumDiff : sumDiff}</span>`;
 
       tfoot.innerHTML = filtered.length > 0 ? `
         <tr>
           <td class="py-3.5 px-3"></td>
           <td class="py-3.5 px-4 uppercase tracking-wider text-xs">Grand Total</td>
-          <td class="py-3.5 px-3 text-center font-mono text-sm">${formatNumberId(sumSales)}</td>
+          <td class="py-3.5 px-3 text-center font-mono text-sm">${sumSales}</td>
           <td class="py-3.5 px-4 uppercase tracking-wider text-xs">Total Qty</td>
-          <td class="py-3.5 px-3 text-center font-mono text-sm">${formatNumberId(sumSo)}</td>
-          <td class="py-3.5 px-3 text-center font-mono text-xs">${sumDiff === 0 ? '0' : (sumDiff > 0 ? '+' + formatNumberId(sumDiff) : formatNumberId(sumDiff))}</td>
+          <td class="py-3.5 px-3 text-center font-mono text-sm">${sumSo}</td>
+          <td class="py-3.5 px-3 text-center font-mono text-xs">${sumDiff === 0 ? '0' : (sumDiff > 0 ? '+' + sumDiff : sumDiff)}</td>
           <td class="py-3.5 px-4">${grandStatus}</td>
           <td class="no-print py-3.5 px-3"></td>
         </tr>
       ` : '';
 
-      if (window.lucide) lucide.createIcons();
+      lucide.createIcons();
     }
 
-    // Delegasi event klik tombol pensil pada baris tabel
-    document.getElementById('comparisonTableBody').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-action="inspect"]');
-      if (!btn) return;
-      const idx = parseInt(btn.dataset.index, 10);
-      if (!isNaN(idx)) openInspectModal(idx);
-    });
-
-    // Modal Inspeksi & Koreksi Manual
     function openInspectModal(resultIdx) {
       const row = appState.results[resultIdx];
       if (!row) return;
@@ -1882,16 +2160,15 @@
 
       document.getElementById('modalItemNo').textContent = row.itemNo;
       document.getElementById('modalSalesName').textContent = row.salesName;
+      document.getElementById('modalSalesCode').textContent = row.salesCode ? `SKU: ${row.salesCode}` : '';
       document.getElementById('modalSoName').textContent = row.soName;
-      document.getElementById('modalSalesCode').textContent = row.salesRaw?.code || '';
-      document.getElementById('modalSoCode').textContent = row.soRaw?.code || '';
+      document.getElementById('modalSoCode').textContent = row.soCode ? `Kode: ${row.soCode}` : '';
       document.getElementById('modalEditSalesQty').value = row.salesQty;
       document.getElementById('modalEditSoQty').value = row.soQty;
       document.getElementById('modalEditReason').value = row.statusReason.replace(/^\(|\)$/g, '');
       document.getElementById('modalForceMatch').checked = row.status === 'match';
 
-      const unpairBtn = document.getElementById('btnUnpairModal');
-      unpairBtn.classList.toggle('hidden', !(row.salesRaw && row.soRaw));
+      document.getElementById('btnUnpairModal').classList.toggle('hidden', !(row.salesRaw && row.soRaw));
 
       const manualPairBox = document.getElementById('modalManualPairBox');
       const pairSelect = document.getElementById('modalPairSelect');
@@ -1904,11 +2181,9 @@
       if (candidates.length > 0 && (!row.salesRaw || !row.soRaw || row.status !== 'match')) {
         manualPairBox.classList.remove('hidden');
         candidates.forEach(({ r, idx }) => {
-          const label = r.soName !== '-' && !row.soRaw
-            ? `No.${r.itemNo} [SO] ${r.soName} (Qty: ${formatNumberId(r.soQty)})`
-            : (r.salesName !== '-' && !row.salesRaw
-              ? `No.${r.itemNo} [Penjualan] ${r.salesName} (Qty: ${formatNumberId(r.salesQty)})`
-              : `No.${r.itemNo} [Ganti] ${r.soName !== '-' ? r.soName : r.salesName}`);
+          const label = r.soName !== '-'
+            ? `No.${r.itemNo} [SO] ${r.soName} (Qty: ${r.soQty})`
+            : `No.${r.itemNo} [Penjualan] ${r.salesName} (Qty: ${r.salesQty})`;
           const opt = document.createElement('option');
           opt.value = idx;
           opt.textContent = label;
@@ -1919,7 +2194,7 @@
       }
 
       document.getElementById('detailModal').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      lucide.createIcons();
     }
 
     function closeInspectModal() {
@@ -1929,32 +2204,21 @@
 
     document.getElementById('btnCloseModal').addEventListener('click', closeInspectModal);
     document.getElementById('btnCancelModal').addEventListener('click', closeInspectModal);
-    document.getElementById('detailModal').addEventListener('click', (e) => {
-      if (e.target.id === 'detailModal') closeInspectModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !document.getElementById('detailModal').classList.contains('hidden')) {
-        closeInspectModal();
-      }
-    });
 
-    // Lepas pasangan manual jika pencocokan otomatis keliru
     document.getElementById('btnUnpairModal').addEventListener('click', () => {
       const idx = appState.editingIndex;
       if (idx === null) return;
       const row = appState.results[idx];
       if (!row || !row.salesRaw || !row.soRaw) return;
 
-      const salesOnlyRow = buildResultRow(row.salesRaw, null, idx + 1, 'unmatched_sales', 0);
-      const soOnlyRow = buildResultRow(null, row.soRaw, appState.results.length + 1, 'unmatched_so', 0);
-
-      appState.results[idx] = salesOnlyRow;
-      appState.results.push(soOnlyRow);
+      const salesOnly = buildResultRow(row.salesRaw, null, idx + 1, 'unmatched_sales', 0);
+      const soOnly = buildResultRow(null, row.soRaw, appState.results.length + 1, 'unmatched_so', 0);
+      appState.results.splice(idx, 1, salesOnly, soOnly);
 
       rebuildAuditNotes();
       renderDashboard();
       closeInspectModal();
-      showToast('Pasangan item berhasil dilepas menjadi dua baris terpisah.', 'info');
+      showToast('Pasangan item berhasil dilepas menjadi 2 baris terpisah.', 'info');
     });
 
     document.getElementById('btnSaveModal').addEventListener('click', () => {
@@ -1980,15 +2244,17 @@
               )
             : 0;
 
-          appState.results[idx] = buildResultRow(mergedSales, mergedSo, idx + 1, sim >= 0.8 ? 'high_similarity' : 'partial_similarity', sim);
-
-          // Pisahkan sisa item agar tidak salah berpasangan
-          appState.results.splice(pairIdx, 1);
-          if (leftoverSales) {
-            appState.results.push(buildResultRow(leftoverSales, null, appState.results.length + 1, 'unmatched_sales', 0));
-          }
-          if (leftoverSo) {
-            appState.results.push(buildResultRow(null, leftoverSo, appState.results.length + 1, 'unmatched_so', 0));
+          appState.results[idx] = buildResultRow(mergedSales, mergedSo, idx + 1, 'high_similarity', sim);
+          if (leftoverSales || leftoverSo) {
+            appState.results[pairIdx] = buildResultRow(
+              leftoverSales,
+              leftoverSo,
+              pairIdx + 1,
+              leftoverSales ? 'unmatched_sales' : 'unmatched_so',
+              0
+            );
+          } else {
+            appState.results.splice(pairIdx, 1);
           }
 
           rebuildAuditNotes();
@@ -2001,8 +2267,8 @@
 
       const rawSalesQty = parseFloat(document.getElementById('modalEditSalesQty').value);
       const rawSoQty = parseFloat(document.getElementById('modalEditSoQty').value);
-      const newSalesQty = Math.max(0, Number.isFinite(rawSalesQty) ? rawSalesQty : 0);
-      const newSoQty = Math.max(0, Number.isFinite(rawSoQty) ? rawSoQty : 0);
+      const newSalesQty = Number.isFinite(rawSalesQty) ? rawSalesQty : 0;
+      const newSoQty = Number.isFinite(rawSoQty) ? rawSoQty : 0;
       const customReason = document.getElementById('modalEditReason').value.trim();
       const forceMatch = document.getElementById('modalForceMatch').checked;
 
@@ -2013,17 +2279,14 @@
       if (forceMatch) {
         row.status = 'match';
         row.statusLabel = 'Cocok';
-        row.noteType = 'manual_match';
         row.statusReason = customReason ? `(${customReason})` : '(Terverifikasi Manual)';
       } else if (row.diff !== 0) {
         row.status = 'warning';
-        row.statusLabel = !row.salesRaw ? 'Hanya di SO' : (!row.soRaw ? 'Hanya di Penjualan' : 'Selisih Qty');
-        row.noteType = !row.salesRaw ? 'only_so' : (!row.soRaw ? 'only_sales' : 'qty_diff');
-        row.statusReason = customReason ? `(${customReason})` : `(Penjualan ${formatNumberId(newSalesQty)} vs SO ${formatNumberId(newSoQty)})`;
+        row.statusLabel = 'Selisih Qty';
+        row.statusReason = customReason ? `(${customReason})` : `(Penjualan ${newSalesQty} vs SO ${newSoQty})`;
       } else {
         row.status = 'match';
         row.statusLabel = 'Cocok';
-        row.noteType = 'none';
         row.statusReason = customReason ? `(${customReason})` : '';
       }
 
@@ -2033,17 +2296,9 @@
       showToast(`Perubahan pada Item #${row.itemNo} disimpan.`, 'success');
     });
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function normalizeStoreName(value) {
       return String(value || '')
-        .replace(/\.(pdf|xlsx?|csv)$/i, '')
+        .replace(/\.(pdf|xlsx?|ods|csv|tsv|docx|txt|json|jpg|jpeg|png|webp|bmp|gif|tiff?)$/i, '')
         .replace(/\s+(?:OKT|NOV|DES|JAN|FEB|MAR|APR|MEI|JUN|JUL|AGU|SEP|OCT|NOVEMBER|DESEMBER)(?:\s+\d{2,4})?$/i, '')
         .replace(/\s+\d{4}$/, '')
         .replace(/[_-]+/g, ' ')
@@ -2074,222 +2329,69 @@
       return name || normalizeStoreName(fileName);
     }
 
-    // Gabungkan item dari seluruh berkas yang diunggah pada satu sisi (Penjualan atau SO)
-    function aggregateRoleItems(fileEntries) {
-      const map = new Map();
-      for (const f of fileEntries) {
-        for (const item of f.items) {
-          const sig = extractProductSignature(item.name, item.code);
-          const storeKey = item.storeName || '';
-          const groupKey = `${storeKey}__${sig.key || (item.code ? `${normalizeCodeKey(item.code)}__${item.name}` : item.name)}`;
-          if (!map.has(groupKey)) {
-            map.set(groupKey, {
-              code: item.code || '',
-              name: item.name,
-              qty: 0,
-              details: [],
-              storeName: item.storeName || ''
-            });
-          }
-          const entry = map.get(groupKey);
-          if (!entry.code && item.code) entry.code = item.code;
-          entry.qty = Number((entry.qty + (Number(item.qty) || 0)).toFixed(4));
-          if (Array.isArray(item.details) && item.details.length > 0) {
-            entry.details.push(...item.details);
-          }
-        }
-      }
-      return Array.from(map.values());
-    }
-
-    function syncRoleStateAndUi(role) {
-      const entries = role === 'sales' ? appState.salesFiles : appState.soFiles;
-      const mergedItems = aggregateRoleItems(entries);
-      const totalQty = Number(mergedItems.reduce((a, b) => a + b.qty, 0).toFixed(4));
-      const totalPages = entries.reduce((a, b) => a + (b.pageCount || 1), 0);
-      const totalOcr = entries.reduce((a, b) => a + (b.ocrPageCount || 0), 0);
-      const fileLabel = entries.length === 0
-        ? (role === 'sales' ? 'Klik atau seret 1 / banyak berkas Penjualan' : 'Klik atau seret 1 / banyak berkas Sales Order (SO)')
-        : (entries.length === 1 ? entries[0].name : `${entries.length} berkas dimuat (klik untuk tambah lagi)`);
-
-      const summaryNames = entries.map(e => e.name).join(', ');
-      const firstStore = entries.find(e => e.storeName)?.storeName || '';
-
-      if (role === 'sales') {
-        appState.salesItems = mergedItems;
-        appState.salesFileName = summaryNames;
-        appState.salesStoreName = firstStore;
-      } else {
-        appState.soItems = mergedItems;
-        appState.soFileName = summaryNames;
-        appState.soStoreName = firstStore;
-      }
-
-      const nameEl = document.getElementById(role === 'sales' ? 'salesFileName' : 'soFileName');
-      const badgeEl = document.getElementById(role === 'sales' ? 'salesFileBadge' : 'soFileBadge');
-      const cardEl = document.getElementById(role === 'sales' ? 'salesCard' : 'soCard');
-      const listEl = document.getElementById(role === 'sales' ? 'salesFileList' : 'soFileList');
-
-      nameEl.textContent = fileLabel;
-
-      if (entries.length === 0) {
-        badgeEl.textContent = 'Belum ada file';
-        badgeEl.className = 'text-xs font-medium text-slate-400 text-right';
-        cardEl.classList.remove('border-blue-300', 'border-emerald-300', 'ring-1', 'ring-blue-100', 'ring-emerald-100');
-        listEl.classList.add('hidden');
-        listEl.innerHTML = '';
-        return;
-      }
-
-      const badgeText = `${mergedItems.length} jenis (${formatNumberId(totalQty)} Qty)${totalPages > 1 ? ` · ${totalPages} hlm/sheet` : ''}${totalOcr > 0 ? ` · OCR ${totalOcr}` : ''}`;
-      badgeEl.textContent = badgeText;
-      badgeEl.className = role === 'sales' ? 'text-xs font-bold text-blue-600 text-right' : 'text-xs font-bold text-emerald-600 text-right';
-      cardEl.classList.add(role === 'sales' ? 'border-blue-300' : 'border-emerald-300', 'ring-1', role === 'sales' ? 'ring-blue-100' : 'ring-emerald-100');
-
-      const pillColor = role === 'sales' ? 'bg-blue-50/70 border-blue-100 text-blue-900' : 'bg-emerald-50/70 border-emerald-100 text-emerald-900';
-      listEl.classList.remove('hidden');
-      listEl.innerHTML = entries.map((f, idx) => {
-        const metaParts = [`${f.items.length} SKU`, `${formatNumberId(f.totalQty)} Qty`];
-        if (f.pageCount && f.pageCount > 1) metaParts.push(`${f.pageCount} ${f.unitLabel || 'hlm'}`);
-        if (f.ocrPageCount > 0) metaParts.push(`OCR ${f.ocrPageCount}`);
-        return `
-          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] ${pillColor}">
-            <div class="min-w-0 flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded bg-white/80 font-mono text-[10px] font-bold uppercase border border-slate-200/80 shrink-0">${escapeHtml(f.ext || 'file')}</span>
-              <span class="font-semibold truncate" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
-              <span class="text-slate-500 hidden sm:inline whitespace-nowrap">· ${metaParts.join(' · ')}</span>
-            </div>
-            <button type="button" data-remove-role="${role}" data-remove-index="${idx}" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-white rounded transition shrink-0 cursor-pointer" title="Hapus berkas ini">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        `;
-      }).join('');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function updateFileCardUi(role, fileName, badgeText) {
-      const el = role === 'sales' ? document.getElementById('salesFileName') : document.getElementById('soFileName');
-      const badge = role === 'sales' ? document.getElementById('salesFileBadge') : document.getElementById('soFileBadge');
-      const card = role === 'sales' ? document.getElementById('salesCard') : document.getElementById('soCard');
-      el.textContent = fileName;
-      badge.textContent = badgeText;
-      badge.className = role === 'sales' ? 'text-xs font-bold text-blue-600 text-right' : 'text-xs font-bold text-emerald-600 text-right';
-      card.classList.add(role === 'sales' ? 'border-blue-300' : 'border-emerald-300', 'ring-1', role === 'sales' ? 'ring-blue-100' : 'ring-emerald-100');
-    }
-
-    async function parseSingleFileByExt(file, role, batchLabel, basePct, spanPct) {
-      const ext = (file.name.split('.').pop() || '').toLowerCase();
-      const mime = (file.type || '').toLowerCase();
-      const isImage = ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif', 'tif', 'tiff', 'heic'].includes(ext) || mime.startsWith('image/');
-      const isSheet = ['xlsx', 'xls', 'xlsm', 'xlsb', 'ods', 'csv', 'tsv'].includes(ext);
-
-      if (ext === 'pdf' || mime === 'application/pdf') {
-        return await parsePdfFile(file, role, batchLabel, basePct, spanPct);
-      }
-      if (isSheet) {
-        setLoading(true, `${batchLabel}Membaca spreadsheet...`, `Mengekstrak semua sheet dari ${file.name}`, basePct + spanPct * 0.4);
-        return await parseSpreadsheetFile(file);
-      }
-      if (isImage) {
-        return await parseImageFile(file, role, batchLabel, basePct, spanPct);
-      }
-      if (ext === 'docx') {
-        setLoading(true, `${batchLabel}Membaca dokumen Word...`, `Mengekstrak teks dari ${file.name}`, basePct + spanPct * 0.4);
-        return await parseDocxFile(file, role);
-      }
-      if (ext === 'txt' || ext === 'log' || ext === 'json' || mime === 'text/plain' || mime === 'application/json') {
-        setLoading(true, `${batchLabel}Membaca berkas teks/JSON...`, `Mengekstrak item dari ${file.name}`, basePct + spanPct * 0.4);
-        return await parseTextOrJsonFile(file, role);
-      }
-      throw new Error(`Format "${ext || file.type || 'tidak dikenal'}" belum didukung. Gunakan PDF, Excel/CSV/ODS, JPG/PNG/WEBP/BMP, DOCX, TXT, atau JSON.`);
-    }
-
     async function handleFilesUpload(fileList, role) {
-      const files = Array.from(fileList || []).filter(Boolean);
-      if (files.length === 0) return;
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
 
-      const entries = role === 'sales' ? appState.salesFiles : appState.soFiles;
       let successCount = 0;
-      const failedNames = [];
-      const warnedPages = [];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const ext = file.name.split('.').pop().toLowerCase();
+        setLoading(true, `Memproses (${i + 1}/${files.length}): ${file.name}`, 'Mengekstrak item produk, kode SKU, dan Qty...', Math.round((i / files.length) * 100));
+        await new Promise(r => setTimeout(r, 40));
 
-      setLoading(true, `Menyiapkan ${files.length} berkas...`, 'Memproses secara berurutan agar dokumen besar tetap stabil', 5);
-      await new Promise(r => setTimeout(r, 40));
-
-      try {
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const basePct = Math.round((i / files.length) * 100);
-          const spanPct = Math.round(100 / files.length);
-          const batchLabel = files.length > 1 ? `[${i + 1}/${files.length}] ` : '';
-
-          try {
-            const items = await parseSingleFileByExt(file, role, batchLabel, basePct, spanPct);
-            const ext = (file.name.split('.').pop() || 'file').toLowerCase();
-            const contentStore = items.detectedStoreName || '';
-            const storeName = contentStore || getFilenameStoreName(file.name);
-            const totalQty = Number(items.reduce((a, b) => a + b.qty, 0).toFixed(4));
-
-            if (Array.isArray(items.failedPages) && items.failedPages.length > 0) {
-              warnedPages.push(`${file.name} (hlm ${items.failedPages.join(', ')})`);
-            }
-
-            entries.push({
-              name: file.name,
-              ext,
-              items,
-              totalQty,
-              storeName,
-              pageCount: items.pageCount || 1,
-              ocrPageCount: items.ocrPageCount || 0,
-              unitLabel: items.unitLabel || 'hlm'
-            });
-            successCount++;
-          } catch (err) {
-            console.error(`Gagal membaca ${file.name}:`, err);
-            failedNames.push(`${file.name}: ${err.message || 'Gagal dibaca'}`);
+        try {
+          let items = [];
+          if (ext === 'pdf') {
+            items = await parsePdfFile(file, role);
+          } else if (['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(ext)) {
+            items = await parseSpreadsheetFile(file);
+          } else if (['jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif', 'tif', 'tiff'].includes(ext)) {
+            items = await parseImageFile(file, role);
+          } else if (ext === 'docx') {
+            items = await parseDocxFile(file, role);
+          } else if (['txt', 'log', 'json'].includes(ext)) {
+            items = await parseTextOrJsonFile(file, role);
+          } else {
+            throw new Error(`Format .${ext} belum didukung.`);
           }
-        }
 
-        syncRoleStateAndUi(role);
-        if (successCount > 0) {
-          runReconciliation();
-          showToast(`Berhasil memuat ${successCount}/${files.length} berkas.`, 'success');
+          const metaParts = [`${items.length} SKU`];
+          if (items.pageCount) metaParts.push(`${items.pageCount} hlm`);
+          if (items.sheetCount > 1) metaParts.push(`${items.sheetCount} sheet`);
+          if (items.ocrPageCount) metaParts.push(`OCR ${items.ocrPageCount}`);
+          if (items.failedPages) metaParts.push(`${items.failedPages} hlm dilewati`);
+
+          const entry = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            name: file.name,
+            items,
+            meta: `· ${metaParts.join(' · ')}`,
+            storeName: items.detectedStoreName || getFilenameStoreName(file.name)
+          };
+
+          if (role === 'sales') {
+            appState.salesFiles.push(entry);
+          } else {
+            appState.soFiles.push(entry);
+          }
+          successCount++;
+        } catch (err) {
+          console.error(err);
+          showToast(`${file.name}: ${err.message || 'Gagal membaca file.'}`, 'error');
         }
-        if (warnedPages.length > 0) {
-          showToast(`Sebagian halaman dilewati karena error: ${warnedPages.join('; ')}`, 'warning');
-        }
-        if (failedNames.length > 0) {
-          showToast(failedNames[0] + (failedNames.length > 1 ? ` (+${failedNames.length - 1} berkas lain gagal)` : ''), 'error');
-        }
-      } finally {
-        setLoading(false);
-        const inputId = role === 'sales' ? 'salesFileInput' : 'soFileInput';
-        const fileInput = document.getElementById(inputId);
-        if (fileInput) fileInput.value = '';
+      }
+
+      setLoading(false);
+      const inputEl = document.getElementById(role === 'sales' ? 'salesFileInput' : 'soFileInput');
+      if (inputEl) inputEl.value = '';
+
+      if (successCount > 0) {
+        mergeRoleFiles(role);
+        runReconciliation();
+        showToast(`Berhasil memuat ${successCount} dari ${files.length} file.`, 'success');
       }
     }
-
-    function bindFileListRemoval(listId) {
-      const el = document.getElementById(listId);
-      if (!el) return;
-      el.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-remove-role]');
-        if (!btn) return;
-        const role = btn.dataset.removeRole;
-        const idx = parseInt(btn.dataset.removeIndex, 10);
-        const entries = role === 'sales' ? appState.salesFiles : appState.soFiles;
-        if (isNaN(idx) || idx < 0 || idx >= entries.length) return;
-        const removed = entries.splice(idx, 1)[0];
-        syncRoleStateAndUi(role);
-        runReconciliation();
-        showToast(`Berkas "${removed.name}" dihapus dari daftar.`, 'info');
-      });
-    }
-
-    bindFileListRemoval('salesFileList');
-    bindFileListRemoval('soFileList');
 
     function setupDropzone(dropzoneId, inputId, role) {
       const dz = document.getElementById(dropzoneId);
@@ -2301,14 +2403,14 @@
 
       dz.addEventListener('dragover', (e) => {
         e.preventDefault();
-        dz.classList.add('border-indigo-500', 'bg-indigo-50/70');
+        dz.classList.add('border-bondall-red', 'bg-rose-50/70');
       });
       dz.addEventListener('dragleave', () => {
-        dz.classList.remove('border-indigo-500', 'bg-indigo-50/70');
+        dz.classList.remove('border-bondall-red', 'bg-rose-50/70');
       });
       dz.addEventListener('drop', (e) => {
         e.preventDefault();
-        dz.classList.remove('border-indigo-500', 'bg-indigo-50/70');
+        dz.classList.remove('border-bondall-red', 'bg-rose-50/70');
         if (e.dataTransfer.files.length > 0) handleFilesUpload(e.dataTransfer.files, role);
       });
     }
@@ -2316,57 +2418,14 @@
     setupDropzone('salesDropzone', 'salesFileInput', 'sales');
     setupDropzone('soDropzone', 'soFileInput', 'so');
 
-    // Demo simulasi agar pengguna dapat langsung mencoba seluruh fitur
-    document.getElementById('btnLoadDemo').addEventListener('click', () => {
-      appState.salesFileName = 'Demo_Laporan_Penjualan_MisiDepo.xlsx';
-      appState.soFileName = 'Demo_Sales_Order_SOK_Bondall.pdf';
-      appState.salesStoreName = 'MISI DEPO';
-      appState.soStoreName = 'MISI DEPO';
-      appState.storeFilter = 'all';
-
-      appState.salesItems = [
-        { code: '03007564', name: 'AQUADEFEN GREY 1 LTR', qty: 12, storeName: 'MISI DEPO', details: [] },
-        { code: '03007567', name: 'AQUADEFEN ABU-ABU 4 KG', qty: 6, storeName: 'MISI DEPO', details: [] },
-        { code: '03000244', name: 'BITUMEN 1 KG', qty: 10, storeName: 'MISI DEPO', details: [] },
-        { code: '10003197', name: 'TILE GROUT 500 GR', qty: 24, storeName: 'MISI DEPO', details: [] },
-        { code: '03006006', name: 'DECK N WALL ABU-ABU 1 KG', qty: 8, storeName: 'MISI DEPO', details: [] },
-        { code: '10001070', name: 'FULLER MAX BOND 320G', qty: 15, storeName: 'MISI DEPO', details: [] },
-        { code: 'BJ-9901',  name: 'BONDJIN 01 CLEAR 300ML', qty: 5, storeName: 'MISI DEPO', details: [] }
-      ];
-
-      appState.soItems = [
-        { code: 'AQDA1',  name: 'AQUADEFEN ABU 1 KG', qty: 12, storeName: 'MISI DEPO', details: [] },
-        { code: 'AQDA4',  name: 'AQUADEFEN ABU 4 KG', qty: 4, storeName: 'MISI DEPO', details: [] },
-        { code: 'BIT1',   name: 'BITUMEN 1 KG', qty: 10, storeName: 'MISI DEPO', details: [] },
-        { code: 'TG500',  name: 'TILE GROUT 500 ML', qty: 24, storeName: 'MISI DEPO', details: [] },
-        { code: 'DAWA1',  name: 'DECK AND WALL ABU-ABU 1 KG', qty: 8, storeName: 'MISI DEPO', details: [] },
-        { code: 'FMB',    name: 'FULLER MAX BOND 320G', qty: 15, storeName: 'MISI DEPO', details: [] },
-        { code: 'BS4',    name: 'BONDCRETE SUPER 4 KG', qty: 3, storeName: 'MISI DEPO', details: [] }
-      ];
-
-      appState.salesFiles = [{
-        name: appState.salesFileName, ext: 'xlsx', items: appState.salesItems,
-        totalQty: 80, storeName: 'MISI DEPO', pageCount: 1, ocrPageCount: 0, unitLabel: 'sheet'
-      }];
-      appState.soFiles = [{
-        name: appState.soFileName, ext: 'pdf', items: appState.soItems,
-        totalQty: 76, storeName: 'MISI DEPO', pageCount: 1, ocrPageCount: 0, unitLabel: 'hlm'
-      }];
-      syncRoleStateAndUi('sales');
-      syncRoleStateAndUi('so');
-      runReconciliation();
-      showToast('Data simulasi berhasil dimuat — silakan uji filter, koreksi, atau ekspor.', 'success');
-    });
-
-    // Event Listener Pengatur Sensitivitas Nama Barang
     document.querySelectorAll('.sens-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.sens-btn').forEach(b => {
-          b.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm', 'font-bold');
-          b.classList.add('text-slate-600', 'font-medium');
+          b.classList.remove('bg-bondall-red', 'text-white', 'shadow-sm', 'font-bold');
+          b.classList.add('text-slate-200', 'font-medium');
         });
-        btn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm', 'font-bold');
-        btn.classList.remove('text-slate-600', 'font-medium');
+        btn.classList.add('bg-bondall-red', 'text-white', 'shadow-sm', 'font-bold');
+        btn.classList.remove('text-slate-200', 'font-medium');
 
         appState.sensitivity = btn.dataset.sens;
         const cfg = SENSITIVITY_CONFIG[appState.sensitivity];
@@ -2379,22 +2438,15 @@
       });
     });
 
-    function setFilterTab(filterValue) {
-      appState.filter = filterValue;
-      document.querySelectorAll('.filter-btn').forEach(b => {
-        const active = b.dataset.filter === filterValue;
-        b.classList.toggle('bg-white', active);
-        b.classList.toggle('text-slate-900', active);
-        b.classList.toggle('shadow-sm', active);
-        b.classList.toggle('font-semibold', active);
-        b.classList.toggle('text-slate-600', !active);
-        b.classList.toggle('font-medium', !active);
-      });
-    }
-
     document.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        setFilterTab(btn.dataset.filter);
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+          b.classList.add('text-slate-600', 'font-medium');
+        });
+        btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+        btn.classList.remove('text-slate-600', 'font-medium');
+        appState.filter = btn.dataset.filter;
         renderTable();
       });
     });
@@ -2413,10 +2465,10 @@
       if (appState.results.length === 0) return;
       const exportData = appState.results.map((r) => ({
         'No': r.itemNo,
-        'Kode Penjualan': r.salesRaw?.code || '-',
+        'Kode Penjualan': r.salesCode || '-',
         'Nama Barang (Laporan Penjualan)': r.salesName,
         'Qty Jual': r.salesQty,
-        'Kode SO': r.soRaw?.code || '-',
+        'Kode SO': r.soCode || '-',
         'Nama Barang (Sales Order)': r.soName,
         'Qty SO': r.soQty,
         'Selisih': r.diff,
@@ -2444,9 +2496,9 @@
       const wb = XLSX.utils.book_new();
       const wsMain = XLSX.utils.json_to_sheet(exportData);
       wsMain['!cols'] = [
-        { wch: 6 }, { wch: 15 }, { wch: 36 }, { wch: 11 },
-        { wch: 12 }, { wch: 36 }, { wch: 11 }, { wch: 10 },
-        { wch: 14 }, { wch: 44 }
+        { wch: 6 }, { wch: 15 }, { wch: 36 }, { wch: 10 },
+        { wch: 12 }, { wch: 36 }, { wch: 10 }, { wch: 10 },
+        { wch: 14 }, { wch: 38 }
       ];
       XLSX.utils.book_append_sheet(wb, wsMain, 'Hasil Rekonsiliasi');
 
@@ -2456,51 +2508,41 @@
         'Catatan Pengecekan': li.textContent
       }));
       const wsNotes = XLSX.utils.json_to_sheet(notesSheetData);
-      wsNotes['!cols'] = [{ wch: 6 }, { wch: 100 }];
+      wsNotes['!cols'] = [{ wch: 6 }, { wch: 95 }];
       XLSX.utils.book_append_sheet(wb, wsNotes, 'Catatan Audit');
 
-      const safeStore = (appState.storeFilter !== 'all' ? appState.storeFilter : (appState.salesStoreName || 'Rekonsiliasi'))
-        .replace(/[^A-Za-z0-9_-]+/g, '_');
-      XLSX.writeFile(wb, `Hasil_Rekonsiliasi_${safeStore}.xlsx`);
-      showToast('File Excel (2 sheet: Tabel & Catatan Audit) berhasil diunduh.', 'success');
+      XLSX.writeFile(wb, 'Hasil_Rekonsiliasi_Penjualan_SO.xlsx');
+      showToast('File Excel (2 sheet dengan lebar kolom rapi) berhasil diunduh.', 'success');
     });
-
-    async function copyTextSafe(text) {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-          return true;
-        }
-      } catch (_) {}
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(textarea);
-      return ok;
-    }
 
     document.getElementById('btnCopyReport').addEventListener('click', async () => {
       if (appState.results.length === 0) return;
       const lines = [
-        'No\tNama Barang (Laporan Penjualan)\tQty Jual\tNama Barang (Sales Order)\tQty SO\tSelisih\tKemiripan\tStatus'
+        'No\tKode Penjualan\tNama Barang (Laporan Penjualan)\tQty Jual\tKode SO\tNama Barang (Sales Order)\tQty SO\tSelisih\tKemiripan\tStatus'
       ];
       for (const r of appState.results) {
         const st = r.statusReason ? `${r.statusLabel} ${r.statusReason}` : r.statusLabel;
-        lines.push(`${r.itemNo}\t${r.salesName}\t${r.salesQty}\t${r.soName}\t${r.soQty}\t${r.diff}\t${r.similarity}%\t${st}`);
+        lines.push(`${r.itemNo}\t${r.salesCode || '-'}\t${r.salesName}\t${r.salesQty}\t${r.soCode || '-'}\t${r.soName}\t${r.soQty}\t${r.diff}\t${r.similarity}%\t${st}`);
       }
       const totalSales = Number(appState.results.reduce((a, b) => a + b.salesQty, 0).toFixed(4));
       const totalSo = Number(appState.results.reduce((a, b) => a + b.soQty, 0).toFixed(4));
       const totalDiff = Number((totalSales - totalSo).toFixed(4));
-      lines.push(`\tGrand Total\t${totalSales}\tTotal Qty\t${totalSo}\t${totalDiff}\t\t${totalDiff === 0 ? 'Total Qty Cocok' : 'Selisih ' + totalDiff}`);
+      lines.push(`\t\tGrand Total\t${totalSales}\t\tTotal Qty\t${totalSo}\t${totalDiff}\t\t${totalDiff === 0 ? 'Total Qty Cocok' : 'Selisih ' + totalDiff}`);
       lines.push('\nCatatan Pengecekan:');
       document.querySelectorAll('#auditNotesList li').forEach(li => lines.push(`- ${li.textContent}`));
 
-      const ok = await copyTextSafe(lines.join('\n'));
-      showToast(ok ? 'Laporan lengkap berhasil disalin ke clipboard!' : 'Gagal menyalin laporan.', ok ? 'success' : 'error');
+      const reportText = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(reportText);
+      } catch (_) {
+        const textarea = document.createElement('textarea');
+        textarea.value = reportText;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      showToast('Laporan lengkap berhasil disalin ke clipboard!', 'success');
     });
 
     document.getElementById('btnPrintReport').addEventListener('click', () => {
@@ -2520,26 +2562,108 @@
       appState.soItems = [];
       appState.results = [];
       appState.auditNotes = [];
+      appState.filter = 'all';
       appState.search = '';
-      appState.editingIndex = null;
-
-      setFilterTab('all');
 
       document.getElementById('salesFileInput').value = '';
       document.getElementById('soFileInput').value = '';
-      syncRoleStateAndUi('sales');
-      syncRoleStateAndUi('so');
-
       document.getElementById('searchInput').value = '';
       document.getElementById('storeFilter').innerHTML = '<option value="all">Semua Toko</option>';
+
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        const isAll = b.dataset.filter === 'all';
+        b.classList.toggle('bg-white', isAll);
+        b.classList.toggle('text-slate-900', isAll);
+        b.classList.toggle('shadow-sm', isAll);
+        b.classList.toggle('font-semibold', isAll);
+        b.classList.toggle('text-slate-600', !isAll);
+        b.classList.toggle('font-medium', !isAll);
+      });
+
+      mergeRoleFiles('sales');
+      mergeRoleFiles('so');
       renderDashboard();
       showToast('Semua data rekonsiliasi telah dibersihkan.', 'info');
     });
 
+    // Konfigurasi akun lokal (dapat diubah sesuai kebutuhan tim)
+    const AUTH_SESSION_KEY = 'proreconcile_bondall_auth_v1';
+    const AUTH_USERS = [
+      { username: 'admin', password: '123', role: 'Admin Audit' }
+    ];
+
+    function setAuthenticated(userObj) {
+      const loginScreen = document.getElementById('loginScreen');
+      if (userObj) {
+        try { sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(userObj)); } catch (_) {}
+        loginScreen.classList.add('hidden');
+      } else {
+        try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
+        loginScreen.classList.remove('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function checkExistingSession() {
+      try {
+        const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.username) {
+            setAuthenticated(parsed);
+            return;
+          }
+        }
+      } catch (_) {}
+      setAuthenticated(null);
+    }
+
+    document.getElementById('btnTogglePassword').addEventListener('click', () => {
+      const pwd = document.getElementById('loginPassword');
+      const icon = document.getElementById('togglePwdIcon');
+      const show = pwd.type === 'password';
+      pwd.type = show ? 'text' : 'password';
+      if (icon) {
+        icon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
+        lucide.createIcons();
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const userVal = document.getElementById('loginUsername').value.trim();
+      const passVal = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginErrorMsg');
+
+      if (!userVal || !passVal) {
+        errEl.textContent = 'Username dan password wajib diisi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const found = AUTH_USERS.find(u => u.username.toLowerCase() === userVal.toLowerCase() && u.password === passVal);
+      if (!found) {
+        errEl.textContent = 'Username atau password tidak sesuai.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      document.getElementById('loginPassword').value = '';
+      setAuthenticated({ username: found.username, role: found.role });
+      showToast(`Selamat datang, ${found.username}.`, 'success');
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      document.getElementById('loginErrorMsg').classList.add('hidden');
+      setAuthenticated(null);
+      showToast('Anda telah keluar dari sistem.', 'info');
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
-      if (window.lucide) lucide.createIcons();
+      checkExistingSession();
+      lucide.createIcons();
     });
   </script>
 </body>
 </html>
-```
